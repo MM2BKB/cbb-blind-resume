@@ -3,19 +3,25 @@ Auburn Montgomery
 Azusa Pacific
 Bryant & Stratton (OH)
 Cal Poly Humboldt
+Carolina University
 Central Penn
 Champion Christian
 Clarke
 Clinton
 Dallas
+Ecclesia
 Georgia Southern-East Georgia
 Hartwick
 IU Columbus
 Kentucky Christian
+Kutztown
 Lane College
 Lincoln (CA)
+Loras
+Maine Augusta
 Malone
 Mitchell
+Mount Marty
 New College
 North Carolina Wesleyan
 Paul Quinn
@@ -27,3 +33,8 @@ Southwestern Christian U
 St. Lawrence
 Toccoa Falls
 Trinity College of Jacksonville
+Vassar
+Virginia Lynchburg
+Waldorf
+Washington Adventist
+Winston-Salem State
