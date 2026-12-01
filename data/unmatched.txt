@@ -1,14 +1,17 @@
 Arkansas Monticello
 Azusa Pacific
+Bob Jones
 Cal Poly Humboldt
 Carolina University
 Central Penn
 Champion Christian
 Clinton
 Dallas
+Eastern Oregon
 Ecclesia
 Georgia Southern-East Georgia
 Hartwick
+Haskell
 IU Columbus
 Kentucky Christian
 Kutztown
@@ -20,8 +23,12 @@ Mitchell
 Mount Marty
 New College
 Paul Quinn
+Penn State Scranton
+Penn State York
 Peru State
+Piedmont
 Point
+Randall
 Southwestern Adventist
 Southwestern Christian U
 St. Lawrence
