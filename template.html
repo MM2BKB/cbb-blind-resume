@@ -510,6 +510,8 @@ function h2hBlock(T){
   return `<div class="card h2h"><h2>Head to head</h2>`+(lines.length?`<ul>${lines.join('')}</ul>`:`<p class="hint">None of these three have played each other this season.</p>`)+`</div>`;
 }
 function renderCompare(){
+  if(t25&&(t25.ladder.some(n=>!tmByName(n))||(t25.task&&t25.task.names.some(n=>!tmByName(n))))){t25=null;t25save();t25Msg='A team name in your saved list changed, so please import it again.';}
+  if(t25&&t25.ladder){ if(!t25.task){t25.task=t25Next();t25save();} $('view-compare').innerHTML=t25TaskHtml(); return; }
   const k=cur.tier, T=cur.teams, n=votes.length, need=5, pool=tierPool(k), done=pool.filter(t=>playsT[k][t.id]>=NEED).length;
   let h=`<div class="progress"><span>${n} group${n===1?'':'s'} ranked</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><span>${n>=need?'Top 40 unlocked':'Top 40 unlocks at '+need}</span></div>
   <p class="pool">${cur.focus?`Re-checking teams with new results · ${focusQueue.length} more after this group`:focusJustDone?'Done re-checking your teams with new results. Back to regular groups.':`Comparing <b>all teams</b>, whatever their record · ${done} of ${pool.length} teams done`}</p>
@@ -757,28 +759,32 @@ function resumeBoard(T,pk,attr){
   });
   return h+`<div class="vote"><div></div>${T.map((x,i)=>{const pi=pk.indexOf(i);return pi>=0?`<button class="btn picked" disabled>${RANKS[pi]}</button>`:`<button class="btn pick" data-${attr}="${i}">Pick ${RANKS[pk.length]}</button>`;}).join('')}</div></div>`;
 }
-function renderT25(){
-  const el=$('view-t25');
-  if(t25&&(t25.ladder.some(n=>!tmByName(n))||(t25.task&&t25.task.names.some(n=>!tmByName(n))))){t25=null;t25save();t25Msg='A team name in your saved list changed, so please import it again.';}
-  if(!t25){
-    el.innerHTML=`<div class="card"><h2>Start from my list</h2>
-    <p>Type or paste your own ranking, one team per line (10 to 40 teams, a Top 25 is the usual size). Rank numbers and records are fine to leave in. Teams next to each other in your list get compared first. Teams outside it only face the teams at the very bottom, and a team that holds up there is promoted and then keeps climbing as long as it wins.</p>
-    <textarea id="t25data" rows="12" style="width:100%" placeholder="1. Houston&#10;2. Kansas&#10;3. Duke&#10;...">${t25Text}</textarea>
-    <div class="tools"><button class="btn pick" data-act="t25import">Import list</button><button class="btn ghost" data-act="t25from40">Use the first 25 of my Top 40</button></div>
-    ${t25Msg?`<p class="hint" style="margin-top:8px">${t25Msg}</p>`:''}</div>`;
-    return;
-  }
-  if(!t25.task){t25.task=t25Next(); t25save();}
+function t25TaskHtml(){
   const task=t25.task, T=task.names.map(tmByName), L=t25.ladder, n=L.length, s=task.slots;
   const what=task.type==='window'?`Refining your list · comparing ranks ${s[0]+1}, ${s[1]+1} and ${s[2]+1}`
     :task.type==='entry'?`A team from outside your list is challenging the bottom of it (ranks ${n-1} and ${n}). If it holds up, it moves in.`
     :`A promoted team is climbing · compared with the teams at ranks ${s[0]+1} and ${s[1]+1}`;
-  const fresh=t25Fresh().length;
   let h=`<p class="pool">${what}</p>${h2hBlock(T)}${resumeBoard(T,t25picks,'t25pick')}
   <p class="hint" style="margin-top:10px">Click the strongest resume first, then the second strongest. The last one ranks third.</p>
   <div class="tools"><button class="btn ghost" data-act="t25close">All three too close</button><button class="btn ghost" data-act="t25undo" ${(t25picks.length||t25hist.length)?'':'disabled'}>${t25picks.length?'Clear my pick':'Undo last'}</button></div>`;
   if(t25.log||t25Msg)h+=`<div class="card" style="margin-top:14px"><h2>Last result</h2><p>${t25Msg||t25.log}</p></div>`;
   t25Msg='';
+  return h;
+}
+function renderT25(){
+  const el=$('view-t25');
+  if(t25&&(t25.ladder.some(n=>!tmByName(n))||(t25.task&&t25.task.names.some(n=>!tmByName(n))))){t25=null;t25save();t25Msg='A team name in your saved list changed, so please import it again.';}
+  if(!t25){
+    el.innerHTML=`<div class="card"><h2>Start from my list</h2>
+    <p>Type or paste your own ranking, one team per line (10 to 40 teams, a Top 25 is the usual size). Rank numbers and records are fine to leave in. After you import, the Compare tab uses your list: teams next to each other get compared first, and teams outside it only face the very bottom and must earn their way in. Your list also becomes the top of My Top 40.</p>
+    <textarea id="t25data" rows="12" style="width:100%" placeholder="1. Houston&#10;2. Kansas&#10;3. Duke&#10;...">${t25Text}</textarea>
+    <div class="tools"><button class="btn pick" data-act="t25import">Import list</button><button class="btn ghost" data-act="t25from40">Use the first 25 of my Top 40</button></div>
+    ${t25Msg?`<p class="hint" style="margin-top:8px">${t25Msg}</p>`:''}</div>`;
+    return;
+  }
+  t25Msg='';
+  let h='<div class="card"><h2>Your list is in use</h2><p>The Compare tab now compares teams from your list: neighbors first, and outside teams only against the bottom of it. This tab is only for entering a list.</p></div>';
+  const L=t25.ladder, n=L.length, fresh=t25Fresh().length;
   h+=`<div class="card" style="margin-top:14px"><h2>Your list</h2><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>Moved</th></tr></thead><tbody>`;
   L.forEach((name,i)=>{
     const x=tmByName(name), si=t25.start.indexOf(name), d=si<0?null:si-i;
@@ -815,8 +821,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.act==='loadx'){const v=$('xdata').value; if(applyExtra(v)){try{localStorage.setItem(XKEY,v);}catch(e){}} $('xstat').textContent=xStatus;}
 });
 document.addEventListener('keydown',e=>{
-  if((tab!=='compare'&&tab!=='t25')||e.target.matches('input,textarea'))return;
-  const f=tab==='t25'?t25Pick:pick;
+  if(tab!=='compare'||e.target.matches('input,textarea'))return;
+  const f=(t25&&t25.ladder)?t25Pick:pick;
   if(e.key==='1')f(0); else if(e.key==='2')f(1); else if(e.key==='3')f(2);
 });
 
