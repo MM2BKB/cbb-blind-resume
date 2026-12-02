@@ -12,8 +12,10 @@ Kutztown
 Loras
 Maine Augusta
 Malone
+Mission
 Mitchell
 Mount Marty
+North Central (MN)
 Penn State Scranton
 Penn State York
 Peru State
@@ -21,6 +23,7 @@ Piedmont
 Point
 Randall
 Southwestern Adventist
+St. Francis (IL)
 Toccoa Falls
 Trinity College of Jacksonville
 Vassar
