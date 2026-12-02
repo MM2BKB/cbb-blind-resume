@@ -761,10 +761,7 @@ function resumeBoard(T,pk,attr){
 }
 function t25TaskHtml(){
   const task=t25.task, T=task.names.map(tmByName), L=t25.ladder, n=L.length, s=task.slots;
-  const what=task.type==='window'?`Refining your list · comparing ranks ${s[0]+1}, ${s[1]+1} and ${s[2]+1}`
-    :task.type==='entry'?`A team from outside your list is challenging the bottom of it (ranks ${n-1} and ${n}). If it holds up, it moves in.`
-    :`A promoted team is climbing · compared with the teams at ranks ${s[0]+1} and ${s[1]+1}`;
-  let h=`<p class="pool">${what}</p>${h2hBlock(T)}${resumeBoard(T,t25picks,'t25pick')}
+  let h=`${h2hBlock(T)}${resumeBoard(T,t25picks,'t25pick')}
   <p class="hint" style="margin-top:10px">Click the strongest resume first, then the second strongest. The last one ranks third.</p>
   <div class="tools"><button class="btn ghost" data-act="t25close">All three too close</button><button class="btn ghost" data-act="t25undo" ${(t25picks.length||t25hist.length)?'':'disabled'}>${t25picks.length?'Clear my pick':'Undo last'}</button></div>`;
   if(t25.log||t25Msg)h+=`<div class="card" style="margin-top:14px"><h2>Last result</h2><p>${t25Msg||t25.log}</p></div>`;
