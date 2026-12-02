@@ -716,7 +716,7 @@ function t25Apply(order,close){
     if(close||ord[2]===c){t25.tried.push(key); msg=`${c} did not get past the bottom of your list, so it stays out.`;}
     else{
       const ext=[...L,c]; task.slots.forEach((s,j)=>{ext[s]=ord[j];});
-      const dropped=ext.pop(); t25.ladder=ext; t25.climb=c; (t25.seen=t25.seen||[]).push(c);
+      const dropped=ext.pop(); t25.out=(t25.out||[]).filter(o=>o.n!==c&&o.n!==dropped); t25.out.push({n:dropped,by:c}); t25.ladder=ext; t25.climb=c; (t25.seen=t25.seen||[]).push(c);
       msg=`${c} is promoted to #${ext.indexOf(c)+1} and ${dropped} drops out of your list. Checking whether ${c} keeps climbing.`;
     }
   }else if(task.type==='climb'){
@@ -788,6 +788,13 @@ function renderT25(){
   });
   h+=`</tbody></table></div><p class="hint" style="margin-top:8px">${fresh?`${fresh} team${fresh===1?'':'s'} outside your list still to challenge the bottom.`:'Every team outside your list has been tested against the bottom of it.'} ${t25.count} group${t25.count===1?'':'s'} compared.</p>
   <div class="tools"><button class="btn ghost" data-act="t25copy">Copy my list</button><button class="btn ghost" data-act="t25reset">Start over with a new list</button></div></div>`;
+  const out=(t25.out||[]).filter(o=>!L.includes(o.n)&&tmByName(o.n));
+  if(out.length){
+    const teams=out.map(o=>({x:tmByName(o.n),by:o.by})).sort((a,b)=>(eloT[0][b.x.id]+bonus(b.x))-(eloT[0][a.x.id]+bonus(a.x))||a.x.rk-b.x.rk);
+    h+=`<div class="card" style="margin-top:14px"><h2>Dropped out of your list</h2><p class="hint" style="margin:0 0 8px">Ranked from your results so far. A team here can come back by beating the bottom of your list again.</p><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>Knocked out by</th></tr></thead><tbody>`;
+    teams.forEach((o,i)=>{h+=`<tr><td class="rk">${i+1}</td><td><b>${o.x.name}</b></td><td>${o.x.conf}</td><td class="n">${rec([o.x.w,o.x.l])}</td><td>${o.by}</td></tr>`;});
+    h+=`</tbody></table></div></div>`;
+  }
   el.innerHTML=h;
 }
 
