@@ -764,7 +764,6 @@ function t25TaskHtml(){
   let h=`${h2hBlock(T)}${resumeBoard(T,t25picks,'t25pick')}
   <p class="hint" style="margin-top:10px">Click the strongest resume first, then the second strongest. The last one ranks third.</p>
   <div class="tools"><button class="btn ghost" data-act="t25close">All three too close</button><button class="btn ghost" data-act="t25undo" ${(t25picks.length||t25hist.length)?'':'disabled'}>${t25picks.length?'Clear my pick':'Undo last'}</button></div>`;
-  if(t25.log||t25Msg)h+=`<div class="card" style="margin-top:14px"><h2>Last result</h2><p>${t25Msg||t25.log}</p></div>`;
   t25Msg='';
   return h;
 }
