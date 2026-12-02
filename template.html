@@ -527,14 +527,15 @@ function renderCompare(){
   $('view-compare').innerHTML=h;
 }
 const rankedTeams=()=>{
-  const base=TEAMS.filter(t=>playsT[0][t.id]>0&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a)));
-  if(typeof t25==='undefined'||!t25||!t25.ladder)return base;
+  const hasL=typeof t25!=='undefined'&&t25&&t25.ladder;
+  const base=TEAMS.filter(t=>(playsT[0][t.id]>0||(hasL&&t.rk<=POOL_MAX))&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a))||a.rk-b.rk);
+  if(!hasL)return base;
   const inL=new Set(t25.ladder), head=t25.ladder.map(n=>TEAMS.find(t=>t.name===n)).filter(t=>t&&!drop.has(t.id));
   return [...head,...base.filter(t=>!inL.has(t.name))];
 };
 function renderRank(){
   const el=$('view-rank');
-  if(votes.length<5){el.innerHTML=`<div class="empty">Rank ${5-votes.length} more group${5-votes.length===1?'':'s'} to see your Top 40.</div>`;return;}
+  if(votes.length<5&&!(t25&&t25.ladder)){el.innerHTML=`<div class="empty">Rank ${5-votes.length} more group${5-votes.length===1?'':'s'} to see your Top 40.</div>`;return;}
   const seenT=rankedTeams();
   const list=seenT.slice(0,40);
   let h=`<div class="tools" style="margin:0 0 12px"><span class="hint">${votes.length} groups ranked · ${seenT.length} teams seen</span></div>
@@ -542,7 +543,7 @@ function renderRank(){
   list.forEach((t,i)=>{
     h+=`<tr><td class="rk">${i+1}</td><td><b>${t.name}</b></td><td>${t.conf}</td><td class="n">${rec([t.w,t.l])}</td><td class="n">${sg(t.wab)}</td><td class="n">${t.rk}</td><td><button class="mini ${boost.has(t.id)?'on':''}" data-act="boost" data-id="${t.id}">${boost.has(t.id)?'★ Boosted':'☆ Boost'}</button> <button class="mini" data-act="drop" data-id="${t.id}">Remove</button></td></tr>`;
   });
-  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. The groups you rank on the Compare tab decide the rest.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
+  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. Spots after that start in Torvik order and move as teams beat the bottom of your list or you rank groups on the Compare tab.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
   const gone=[...drop].map(i=>TEAMS[i]);
   if(gone.length)h+=`<div class="card" style="margin-top:14px"><h2>Not considered (${gone.length})</h2><p>${gone.map(t=>`${t.name} <button class="mini" data-act="restore" data-id="${t.id}">Restore</button>`).join(' &nbsp; ')}</p></div>`;
   el.innerHTML=h;
@@ -600,7 +601,7 @@ let seenGames=new Set(), seenInit=false;
 try{const raw=localStorage.getItem(SKEY); if(raw!==null){seenInit=true; seenGames=new Set(JSON.parse(raw));}}catch(e){}
 function saveSeen(){seenInit=true; try{localStorage.setItem(SKEY,JSON.stringify([...seenGames].slice(-20000)));}catch(e){}}
 function newResults(){
-  if(votes.length<5)return [];
+  if(votes.length<5&&!(t25&&t25.ladder))return [];
   const list=rankedTeams().slice(0,40), pos=new Map(list.map((t,i)=>[t.id,i+1])), today=etDay();
   let cutoff=''; if(!seenInit){const d=new Date(today+'T12:00:00'); d.setDate(d.getDate()-3); cutoff=d.toISOString().slice(0,10);}
   const byId=new Map();
