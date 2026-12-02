@@ -80,6 +80,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .today .live{color:var(--accent);font-weight:700}
 @media (min-width:1280px){.today{position:fixed;top:20px;left:calc(50% + 446px);width:268px;max-width:none;margin:0;padding:0;max-height:calc(100vh - 40px);overflow:auto}}
 .btn:active{transform:scale(.97)}
+.up{color:var(--good)}.dn{color:#d6453d}
 .h2h{margin-top:0;margin-bottom:12px}.h2h ul{margin:0;padding-left:20px}.h2h li{margin:2px 0}
 .btn.pick{box-shadow:0 0 12px var(--glow),0 0 28px var(--glow-soft)}
 .btn.pick:hover{box-shadow:0 0 18px var(--glow),0 0 40px var(--glow-soft)}
@@ -190,12 +191,14 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
   <nav role="tablist" aria-label="Sections">
     <button role="tab" id="tab-compare" aria-selected="true" data-tab="compare">Compare</button>
     <button role="tab" id="tab-rank" aria-selected="false" data-tab="rank">My Top 40</button>
+    <button role="tab" id="tab-t25" aria-selected="false" data-tab="t25">Start From My List</button>
     <button role="tab" id="tab-lens" aria-selected="false" data-tab="lens">My Voting Profile</button>
     <button role="tab" id="tab-about" aria-selected="false" data-tab="about">How It Works</button>
   </nav>
 
   <section id="view-compare"></section>
   <section id="view-rank" hidden></section>
+  <section id="view-t25" hidden></section>
   <section id="view-lens" hidden></section>
   <section id="view-about" hidden></section>
 </div>
@@ -516,6 +519,7 @@ function renderAbout(){
   $('view-about').innerHTML=`
   <div class="card"><h2>The idea</h2><p>Every team shows up as an anonymous resume. You rank groups of three by how tournament-worthy they look. Reputation and jersey colors stay out of it.</p></div>
   <div class="card"><h2>What is on a resume</h2><p>Record, record against the top 50 and Power 5, best win and worst loss (as the opponent's Torvik rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. Torvik's overall rank and rating are left off so you build your own view. Your Top 40 always shows each team's name, conference and Torvik rank.</p></div>
+  <div class="card"><h2>Start From My List</h2><p>Already have a ranking? Paste it on that tab. Teams next to each other in your list are compared three at a time, and your order for those three replaces what was there. Teams outside your list only face the two teams at the very bottom. A team that beats at least one of them is promoted, the team it passed drops out, and the promoted team keeps climbing, facing the two teams above it, for as long as it beats both. A team that loses stays out until the bottom of your list changes.</p></div>
   <div class="card"><h2>What is missing</h2><p>Barttorvik does not publish NET, Quad records or strength of schedule, so those are not on the card. Wins Above Bubble is the closest measure of what a team has earned so far. Adding the NCAA team sheet would fill that gap.</p></div>
   <div class="card"><h2>How your Top 40 is built</h2><p>Only teams in Bart Torvik's top 50 are included. All of those teams are in one pool, so a 0-loss team, a 1-loss team and a 2-loss team can all show up in the same group, and your picks decide the order. Each group of three is built from the teams closest to each other in your own ranking, so every choice is a close call. Picking 1st and 2nd gives the third spot automatically. If two teams in a group have played each other, the result and margin are shown, and every head-to-head game between top-50 teams also gives the winner a smaller push in the ranking than a pick does. Each ranked group moves the teams on an Elo-style scale, and "All three too close" moves them only slightly. Boost adds a small rating bonus to a team you think deserves more credit, and Don't consider removes a team from your rankings for good, with a Restore button on the Top 40 tab. New teams get a rough starting placement from their record and scoring margin that fades as you make picks and never changes your Top 40.</p></div>
   <div class="card"><h2>Vs. Power 5 and Trend</h2><p>Vs. Power 5 is a team's record against Power 5 opponents. Trend is the change in a team's adjusted efficiency margin over its last 10 games compared with its full season, so ▲ means improving and ▼ means slipping. Every stat from game results shows a dash until data is loaded. Use the game calculator below, or this box if you already have the numbers.</p>
@@ -529,13 +533,14 @@ function renderAbout(){
   <div class="tools"><button class="btn ghost" data-act="reset">Clear my picks</button></div>`;
 }
 function render(){
-  ['compare','rank','lens','about'].forEach(t=>{
+  ['compare','rank','lens','about','t25'].forEach(t=>{
     $('view-'+t).hidden=tab!==t; $('tab-'+t).setAttribute('aria-selected',tab===t);
   });
   if(tab==='compare')renderCompare();
   if(tab==='rank')renderRank();
   if(tab==='lens')renderLens();
   if(tab==='about')renderAbout();
+  if(tab==='t25')renderT25();
   renderUpdates();
 }
 
@@ -586,11 +591,164 @@ function closeUpdates(improve){
   render();
 }
 
+/* ---------- START FROM MY LIST ----------
+   The user types in a ranking (say a Top 25). Teams close to each other in that list are compared three at a
+   time. Teams outside the list only face the teams at the very bottom, and a team that holds up there is
+   promoted and keeps climbing for as long as it wins its comparison. */
+const T25KEY='cbb-blind-resume-t25-v1';
+let t25=null, t25picks=[], t25hist=[], t25Msg='', t25Text='';
+try{const s=localStorage.getItem(T25KEY); if(s)t25=JSON.parse(s);}catch(e){}
+const t25save=()=>{try{if(t25)localStorage.setItem(T25KEY,JSON.stringify(t25)); else localStorage.removeItem(T25KEY);}catch(e){}};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const tmByName=n=>TEAMS.find(x=>x.name===n);
+const T25_ALIAS={uconn:'Connecticut',olemiss:'Mississippi',pitt:'Pittsburgh',unc:'North Carolina',miami:'Miami FL',miamifla:'Miami FL',
+  miamiohio:'Miami OH',stmarys:"Saint Mary's",stmaryscalifornia:"Saint Mary's",stjosephs:"Saint Joseph's",saintjosephs:"Saint Joseph's",
+  sdsu:'San Diego St.',vatech:'Virginia Tech',wvu:'West Virginia',nova:'Villanova',zags:'Gonzaga',cuse:'Syracuse',texasamu:'Texas A&M',
+  ucsb:'UC Santa Barbara',ucsd:'UC San Diego',umass:'Massachusetts',lsu:'LSU',smu:'SMU',tcu:'TCU',byu:'BYU',vcu:'VCU',ucf:'UCF',usc:'USC',unlv:'UNLV'};
+function t25Parse(text){
+  const byN={}; TEAMS.forEach(x=>{byN[nrm(x.name)]=x;});
+  const ok=[], bad=[], dup=[];
+  text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(raw=>{
+    const s=raw.replace(/^\s*#?\d+\s*[\.\)\-:]?\s*/,'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/\s+\d+\s*-\s*\d+\s*$/,'').replace(/\s*[,\t|].*$/,'').trim();
+    if(!s)return;
+    const k=nrm(s); let team=byN[k];
+    if(!team&&T25_ALIAS[k])team=tmByName(T25_ALIAS[k])||byN[nrm(T25_ALIAS[k])];
+    if(!team&&k.length>=4){const c=TEAMS.filter(x=>nrm(x.name).startsWith(k)); if(c.length===1)team=c[0];}
+    if(!team){const sug=TEAMS.filter(x=>nrm(x.name).startsWith(k.slice(0,4))).slice(0,3).map(x=>x.name); bad.push({raw,sug}); return;}
+    if(ok.includes(team)){dup.push(team.name);return;}
+    ok.push(team);
+  });
+  return {ok,bad,dup};
+}
+function t25Start(names){
+  t25={ladder:names,start:[...names],seen:[...names],tried:[],pass:0,wi:0,count:0,climb:null,task:null,log:''};
+  t25picks=[]; t25hist=[]; t25Msg=''; t25save();
+}
+function t25Import(from){
+  let names;
+  if(from==='top40'){
+    const l=rankedTeams().slice(0,25); if(votes.length<5||l.length<10){t25Msg='Rank at least 5 groups on the Compare tab first, or type your list in.';render();return;}
+    names=l.map(x=>x.name);
+  }else{
+    t25Text=$('t25data')?$('t25data').value:t25Text;
+    const {ok,bad,dup}=t25Parse(t25Text);
+    if(bad.length){t25Msg='I could not match: '+bad.map(b=>`"${b.raw}"`+(b.sug.length?' (did you mean '+b.sug.join(' or ')+'?)':'')).join('; ')+'. Fix those lines and import again.';render();return;}
+    if(ok.length<10||ok.length>40){t25Msg=`I found ${ok.length} teams. A list needs between 10 and 40 teams (a Top 25 is the usual size).`;render();return;}
+    names=ok.map(x=>x.name); if(dup.length)t25Msg='Skipped repeats: '+dup.join(', ')+'.';
+  }
+  t25Start(names); render();
+}
+const t25Chall=()=>{const inL=new Set(t25.ladder), seen=new Set(t25.seen||[]);return TEAMS.filter(x=>!inL.has(x.name)&&(x.rk<=POOL_MAX||seen.has(x.name))).sort((a,b)=>a.rk-b.rk);};
+function t25Fresh(){
+  const n=t25.ladder.length, tr=new Set(t25.tried);
+  return t25Chall().filter(c=>!tr.has(c.name+'|'+t25.ladder[n-2]+'|'+t25.ladder[n-1]));
+}
+function t25Next(){
+  const L=t25.ladder, n=L.length;
+  if(t25.climb){const s=L.indexOf(t25.climb); if(s>=2)return {type:'climb',names:shuf([L[s-2],L[s-1],L[s]]),slots:[s-2,s-1,s],c:t25.climb}; t25.climb=null;}
+  const fresh=t25Fresh();
+  if(fresh.length&&t25.count%3===2){const c=fresh[0].name; return {type:'entry',names:shuf([c,L[n-2],L[n-1]]),slots:[n-2,n-1,n],c};}
+  const starts=[]; for(let s=t25.pass%3;s+2<n;s+=3)starts.push(s);
+  if(t25.wi>=starts.length){t25.pass++;t25.wi=0;return t25Next();}
+  const s=starts[t25.wi++];
+  return {type:'window',names:shuf([L[s],L[s+1],L[s+2]]),slots:[s,s+1,s+2]};
+}
+function t25Apply(order,close){
+  t25hist.push(JSON.stringify(t25)); if(t25hist.length>60)t25hist.shift();
+  const task=t25.task, L=t25.ladder, n=L.length, ord=close?null:order.map(i=>task.names[i]);
+  let msg='';
+  if(task.type==='entry'){
+    const c=task.c, key=c+'|'+L[n-2]+'|'+L[n-1];
+    if(close||ord[2]===c){t25.tried.push(key); msg=`${c} did not get past the bottom of your list, so it stays out.`;}
+    else{
+      const ext=[...L,c]; task.slots.forEach((s,j)=>{ext[s]=ord[j];});
+      const dropped=ext.pop(); t25.ladder=ext; t25.climb=c; (t25.seen=t25.seen||[]).push(c);
+      msg=`${c} is promoted to #${ext.indexOf(c)+1} and ${dropped} drops out of your list. Checking whether ${c} keeps climbing.`;
+    }
+  }else if(task.type==='climb'){
+    const c=task.c;
+    if(close){t25.climb=null; msg=`${c} stays at #${L.indexOf(c)+1}.`;}
+    else{
+      task.slots.forEach((s,j)=>{L[s]=ord[j];});
+      const at=L.indexOf(c); if(ord[0]!==c)t25.climb=null;
+      msg=ord[0]===c?`${c} beat both teams above it and moves up to #${at+1}.`:`${c} settles at #${at+1}.`;
+    }
+  }else{
+    if(close)msg=`Ranks ${task.slots[0]+1}–${task.slots[2]+1} stay as they were.`;
+    else{
+      const before=task.slots.map(s=>L[s]); task.slots.forEach((s,j)=>{L[s]=ord[j];});
+      msg=before.every((x,j)=>x===ord[j])?`Your order held for ranks ${task.slots[0]+1}–${task.slots[2]+1}.`:`Ranks ${task.slots[0]+1}–${task.slots[2]+1} are now ${ord.map((x,j)=>(task.slots[j]+1)+'. '+x).join(', ')}.`;
+    }
+  }
+  t25.count++; t25.log=msg; t25.task=null; t25picks=[]; t25save();
+}
+function t25Pick(i){
+  if(!t25||!t25.task||t25picks.includes(i))return;
+  t25picks.push(i);
+  if(t25picks.length===2){const third=[0,1,2].find(x=>!t25picks.includes(x)); t25Apply([t25picks[0],t25picks[1],third],false);}
+  render();
+}
+function t25Undo(){
+  if(t25picks.length){t25picks=[];render();return;}
+  if(!t25hist.length)return; t25=JSON.parse(t25hist.pop()); t25picks=[]; t25save(); render();
+}
+function t25Copy(){
+  const txt=t25.ladder.map((n,i)=>(i+1)+'. '+n).join('\n');
+  try{navigator.clipboard.writeText(txt); t25Msg='List copied.';}catch(e){t25Msg=txt;}
+  render();
+}
+function resumeBoard(T,pk,attr){
+  let h=`<div class="board tri"><div class="head"><div class="mid">RESUME</div>${T.map((x,i)=>{const pi=pk.indexOf(i);return `<div class="${pi>=0?'sel':''}">Team ${'ABC'[i]}<small>${x.code}${pi>=0?' · '+RANKS[pi]:''}</small></div>`;}).join('')}</div>`;
+  GROUPS.forEach(gr=>{
+    h+=`<div class="grp">${gr.g}</div>`;
+    gr.rows.forEach(rw=>{h+=`<div class="row"><div class="l">${rw.l}</div>${T.map(x=>`<div class="v">${rw.f(x)}</div>`).join('')}</div>`;});
+  });
+  return h+`<div class="vote"><div></div>${T.map((x,i)=>{const pi=pk.indexOf(i);return pi>=0?`<button class="btn picked" disabled>${RANKS[pi]}</button>`:`<button class="btn pick" data-${attr}="${i}">Pick ${RANKS[pk.length]}</button>`;}).join('')}</div></div>`;
+}
+function renderT25(){
+  const el=$('view-t25');
+  if(t25&&(t25.ladder.some(n=>!tmByName(n))||(t25.task&&t25.task.names.some(n=>!tmByName(n))))){t25=null;t25save();t25Msg='A team name in your saved list changed, so please import it again.';}
+  if(!t25){
+    el.innerHTML=`<div class="card"><h2>Start from my list</h2>
+    <p>Type or paste your own ranking, one team per line (10 to 40 teams, a Top 25 is the usual size). Rank numbers and records are fine to leave in. Teams next to each other in your list get compared first. Teams outside it only face the teams at the very bottom, and a team that holds up there is promoted and then keeps climbing as long as it wins.</p>
+    <textarea id="t25data" rows="12" style="width:100%" placeholder="1. Houston&#10;2. Kansas&#10;3. Duke&#10;...">${t25Text}</textarea>
+    <div class="tools"><button class="btn pick" data-act="t25import">Import list</button><button class="btn ghost" data-act="t25from40">Use the first 25 of my Top 40</button></div>
+    ${t25Msg?`<p class="hint" style="margin-top:8px">${t25Msg}</p>`:''}</div>`;
+    return;
+  }
+  if(!t25.task){t25.task=t25Next(); t25save();}
+  const task=t25.task, T=task.names.map(tmByName), L=t25.ladder, n=L.length, s=task.slots;
+  const what=task.type==='window'?`Refining your list · comparing ranks ${s[0]+1}, ${s[1]+1} and ${s[2]+1}`
+    :task.type==='entry'?`A team from outside your list is challenging the bottom of it (ranks ${n-1} and ${n}). If it holds up, it moves in.`
+    :`A promoted team is climbing · compared with the teams at ranks ${s[0]+1} and ${s[1]+1}`;
+  const fresh=t25Fresh().length;
+  let h=`<p class="pool">${what}</p>${h2hBlock(T)}${resumeBoard(T,t25picks,'t25pick')}
+  <p class="hint" style="margin-top:10px">Click the strongest resume first, then the second strongest. The last one ranks third.</p>
+  <div class="tools"><button class="btn ghost" data-act="t25close">All three too close</button><button class="btn ghost" data-act="t25undo" ${(t25picks.length||t25hist.length)?'':'disabled'}>${t25picks.length?'Clear my pick':'Undo last'}</button></div>`;
+  if(t25.log||t25Msg)h+=`<div class="card" style="margin-top:14px"><h2>Last result</h2><p>${t25Msg||t25.log}</p></div>`;
+  t25Msg='';
+  h+=`<div class="card" style="margin-top:14px"><h2>Your list</h2><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>Moved</th></tr></thead><tbody>`;
+  L.forEach((name,i)=>{
+    const x=tmByName(name), si=t25.start.indexOf(name), d=si<0?null:si-i;
+    h+=`<tr><td class="rk">${i+1}</td><td><b>${name}</b></td><td>${x.conf}</td><td class="n">${rec([x.w,x.l])}</td><td class="n ${d>0?'up':d<0?'dn':''}">${d===null?'new':d>0?'▲ '+d:d<0?'▼ '+(-d):'–'}</td></tr>`;
+  });
+  h+=`</tbody></table></div><p class="hint" style="margin-top:8px">${fresh?`${fresh} team${fresh===1?'':'s'} outside your list still to challenge the bottom.`:'Every team outside your list has been tested against the bottom of it.'} ${t25.count} group${t25.count===1?'':'s'} compared.</p>
+  <div class="tools"><button class="btn ghost" data-act="t25copy">Copy my list</button><button class="btn ghost" data-act="t25reset">Start over with a new list</button></div></div>`;
+  el.innerHTML=h;
+}
+
 /* ---------- EVENTS ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-pick],[data-act]'); if(!t)return;
+  const t=e.target.closest('[data-tab],[data-pick],[data-t25pick],[data-act]'); if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;render();}
   else if(t.dataset.pick!==undefined)pick(+t.dataset.pick);
+  else if(t.dataset.t25pick!==undefined)t25Pick(+t.dataset.t25pick);
+  else if(t.dataset.act==='t25import')t25Import('text');
+  else if(t.dataset.act==='t25from40')t25Import('top40');
+  else if(t.dataset.act==='t25close'){if(t25&&t25.task){t25Apply([0,1,2],true);render();}}
+  else if(t.dataset.act==='t25undo')t25Undo();
+  else if(t.dataset.act==='t25copy')t25Copy();
+  else if(t.dataset.act==='t25reset'){t25=null;t25hist=[];t25picks=[];t25Msg='';t25save();render();}
   else if(t.dataset.act==='undo')undo();
   else if(t.dataset.act==='close')tooClose();
   else if(t.dataset.act==='skip'){nextTriple();render();}
@@ -605,8 +763,9 @@ document.addEventListener('click',e=>{
   else if(t.dataset.act==='loadx'){const v=$('xdata').value; if(applyExtra(v)){try{localStorage.setItem(XKEY,v);}catch(e){}} $('xstat').textContent=xStatus;}
 });
 document.addEventListener('keydown',e=>{
-  if(tab!=='compare'||e.target.matches('input,textarea'))return;
-  if(e.key==='1')pick(0); else if(e.key==='2')pick(1); else if(e.key==='3')pick(2);
+  if((tab!=='compare'&&tab!=='t25')||e.target.matches('input,textarea'))return;
+  const f=tab==='t25'?t25Pick:pick;
+  if(e.key==='1')f(0); else if(e.key==='2')f(1); else if(e.key==='3')f(2);
 });
 
 
