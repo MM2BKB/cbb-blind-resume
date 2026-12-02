@@ -54,8 +54,31 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--glow-soft),0 0 22px var(--glow-soft)}
 .btn{transition:box-shadow .2s,background .2s,color .2s,transform .1s}
 .btn:hover{box-shadow:0 0 14px var(--glow-soft)}
-/* new results panel (left) */
-.updates{max-width:860px;margin:16px auto 0;padding:0 16px}
+/* app shell: left sidebar like Claude's, content, and a right rail for today's games on wide screens */
+.app{display:block}
+.side{padding:0 16px}
+.side .brand,.side .tag{display:none}
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
+  .side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 12px;border-right:1px solid var(--line);background:var(--panel);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px)}
+  .side .brand{display:block;font-family:var(--display);font-weight:700;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:.01em;padding:0 10px}
+  .side .brand span{color:var(--accent)}
+  .side .tag{display:block;margin:8px 10px 0;color:var(--muted);font-size:12.5px;line-height:1.4}
+  .main header{display:none}
+  .side nav[role=tablist]{flex-direction:column;gap:2px;border-bottom:0;margin:20px 0 16px;overflow:visible}
+  .side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:8px;border-bottom:0;margin:0;padding:10px 12px;white-space:normal}
+  .side nav button:hover{background:var(--soft);color:var(--ink)}
+  .side nav button[aria-selected=true]{background:var(--soft);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+  .main .wrap{padding-top:28px}
+}
+nav button svg{flex:none;width:18px;height:18px}
+@media (max-width:899px){nav button svg{display:none}}
+@media (min-width:1560px){
+  .main{display:grid;grid-template-columns:minmax(0,860px) 280px;gap:24px;justify-content:center;align-items:start}
+  .today{position:sticky;top:20px;margin:0;padding:28px 0 0;max-width:none;max-height:100vh;overflow:auto}
+}
+/* new results panel (in the sidebar) */
+.updates{margin:0 0 12px}
 .updates .card{margin:0}
 .updates h2{font-size:20px}
 .updates .day{font:500 11px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:-4px 0 8px}
@@ -66,7 +89,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .updates .tm{display:block;font:500 12px var(--mono);color:var(--muted);margin-top:2px}
 .updates .w{font:700 12px var(--mono);color:var(--good)}
 .updates .l{font:700 12px var(--mono);color:#d6453d}
-@media (min-width:1280px){.updates{position:fixed;top:20px;right:calc(50% + 446px);width:268px;max-width:none;margin:0;padding:0;max-height:calc(100vh - 40px);overflow:auto}}
 /* today's games panel */
 .today{max-width:860px;margin:0 auto 32px;padding:0 16px}
 .today .card{margin:0}
@@ -78,7 +100,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .today .rk{font:500 11px var(--mono);color:var(--accent)}
 .today .tm{display:block;font:500 12px var(--mono);color:var(--muted);margin-top:2px}
 .today .live{color:var(--accent);font-weight:700}
-@media (min-width:1280px){.today{position:fixed;top:20px;left:calc(50% + 446px);width:268px;max-width:none;margin:0;padding:0;max-height:calc(100vh - 40px);overflow:auto}}
 .btn:active{transform:scale(.97)}
 .up{color:var(--good)}.dn{color:#d6453d}
 .h2h{margin-top:0;margin-bottom:12px}.h2h ul{margin:0;padding-left:20px}.h2h li{margin:2px 0}
@@ -177,7 +198,20 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
 <path d="M52.5,235V265"/><path d="M887.5,235V265"/><circle class="hoop" cx="72.5" cy="250" r="7.5"/><circle class="hoop" cx="867.5" cy="250" r="7.5"/>
 </svg>
 
-<aside id="updates" class="updates" hidden></aside>
+<div class="app">
+<aside class="side">
+  <div class="brand">CBB Blind <span>Resume</span></div>
+  <p class="tag">Pick the better tournament resume. No names, no logos, no brands.</p>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-compare" aria-selected="true" data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Compare</span></button>
+    <button role="tab" id="tab-rank" aria-selected="false" data-tab="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My Top 40</span></button>
+    <button role="tab" id="tab-t25" aria-selected="false" data-tab="t25"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 12h9M4 18h6M17 14v6M14 17h6"/></svg><span>Start From My List</span></button>
+    <button role="tab" id="tab-lens" aria-selected="false" data-tab="lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>My Voting Profile</span></button>
+    <button role="tab" id="tab-about" aria-selected="false" data-tab="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>How It Works</span></button>
+  </nav>
+  <div id="updates" class="updates" hidden></div>
+</aside>
+<div class="main">
 <div class="wrap">
   <header>
     <div>
@@ -188,14 +222,6 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
 
   <div class="banner"><b>Updated daily.</b> Ratings come from Bart Torvik and scores from the ESPN scoreboard. Last update: {{UPDATED}}.</div>
 
-  <nav role="tablist" aria-label="Sections">
-    <button role="tab" id="tab-compare" aria-selected="true" data-tab="compare">Compare</button>
-    <button role="tab" id="tab-rank" aria-selected="false" data-tab="rank">My Top 40</button>
-    <button role="tab" id="tab-t25" aria-selected="false" data-tab="t25">Start From My List</button>
-    <button role="tab" id="tab-lens" aria-selected="false" data-tab="lens">My Voting Profile</button>
-    <button role="tab" id="tab-about" aria-selected="false" data-tab="about">How It Works</button>
-  </nav>
-
   <section id="view-compare"></section>
   <section id="view-rank" hidden></section>
   <section id="view-t25" hidden></section>
@@ -203,6 +229,8 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
   <section id="view-about" hidden></section>
 </div>
 <aside id="today" class="today"></aside>
+</div>
+</div>
 
 <script>
 /* ---------- DATA ----------
