@@ -405,6 +405,23 @@ function rebuild(){
     ids.forEach(i=>playsT[k][i]++);
     [[0,1],[0,2],[1,2]].forEach(([x,y])=>seen.add(k+':'+Math.min(ids[x],ids[y])+'-'+Math.max(ids[x],ids[y])));
   });
+  /* the list built on Start From My List counts as picks: every neighbouring three in it is an ordered group */
+  if(typeof t25!=='undefined'&&t25&&t25.ladder){
+    const byName={}; TEAMS.forEach(x=>{byName[x.name]=x.id;});
+    const ids=t25.ladder.map(n=>byName[n]).filter(i=>i!==undefined);
+    for(let i=0;i+2<ids.length;i++){
+      const g=[ids[i],ids[i+1],ids[i+2]];
+      upd(0,g[0],g[1],1,24); upd(0,g[0],g[2],1,24); upd(0,g[1],g[2],1,24);
+      g.forEach(x=>playsT[0][x]++);
+      [[0,1],[0,2],[1,2]].forEach(([a,b])=>seen.add('0:'+Math.min(g[a],g[b])+'-'+Math.max(g[a],g[b])));
+    }
+    /* challengers that were tested against the bottom of the list, promoted or not */
+    (t25.extra||[]).forEach(names=>{
+      const g=names.map(n=>byName[n]); if(g.some(i=>i===undefined))return;
+      upd(0,g[0],g[1],1,24); upd(0,g[0],g[2],1,24); upd(0,g[1],g[2],1,24);
+      g.forEach(x=>playsT[0][x]++);
+    });
+  }
   /* weigh head-to-head results: every game two pool teams played against each other nudges the winner up
      (smaller than a pick: K 8 to 13 depending on the margin, versus 24 for a pick) */
   TEAMS.forEach(a=>{ if(a.rk>POOL_MAX)return;
@@ -509,7 +526,12 @@ function renderCompare(){
   <div class="tools"><button class="btn ghost" data-act="close">All three too close</button><button class="btn ghost" data-act="undo" ${(n||picks.length)?'':'disabled'}>${picks.length?'Clear my pick':'Undo last'}</button><button class="btn ghost" data-act="skip">Skip group</button><span class="hint">Keys: 1, 2, 3 pick Team A, B, C</span></div>`;
   $('view-compare').innerHTML=h;
 }
-const rankedTeams=()=>TEAMS.filter(t=>playsT[0][t.id]>0&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a)));
+const rankedTeams=()=>{
+  const base=TEAMS.filter(t=>playsT[0][t.id]>0&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a)));
+  if(typeof t25==='undefined'||!t25||!t25.ladder)return base;
+  const inL=new Set(t25.ladder), head=t25.ladder.map(n=>TEAMS.find(t=>t.name===n)).filter(t=>t&&!drop.has(t.id));
+  return [...head,...base.filter(t=>!inL.has(t.name))];
+};
 function renderRank(){
   const el=$('view-rank');
   if(votes.length<5){el.innerHTML=`<div class="empty">Rank ${5-votes.length} more group${5-votes.length===1?'':'s'} to see your Top 40.</div>`;return;}
@@ -520,7 +542,7 @@ function renderRank(){
   list.forEach((t,i)=>{
     h+=`<tr><td class="rk">${i+1}</td><td><b>${t.name}</b></td><td>${t.conf}</td><td class="n">${rec([t.w,t.l])}</td><td class="n">${sg(t.wab)}</td><td class="n">${t.rk}</td><td><button class="mini ${boost.has(t.id)?'on':''}" data-act="boost" data-id="${t.id}">${boost.has(t.id)?'★ Boosted':'☆ Boost'}</button> <button class="mini" data-act="drop" data-id="${t.id}">Remove</button></td></tr>`;
   });
-  h+=`</tbody></table></div><p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
+  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. The groups you rank on the Compare tab decide the rest.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
   const gone=[...drop].map(i=>TEAMS[i]);
   if(gone.length)h+=`<div class="card" style="margin-top:14px"><h2>Not considered (${gone.length})</h2><p>${gone.map(t=>`${t.name} <button class="mini" data-act="restore" data-id="${t.id}">Restore</button>`).join(' &nbsp; ')}</p></div>`;
   el.innerHTML=h;
@@ -547,7 +569,7 @@ function renderAbout(){
   $('view-about').innerHTML=`
   <div class="card"><h2>The idea</h2><p>Every team shows up as an anonymous resume. You rank groups of three by how tournament-worthy they look. Reputation and jersey colors stay out of it.</p></div>
   <div class="card"><h2>What is on a resume</h2><p>Record, record against the top 50 and Power 5, best win and worst loss (as the opponent's Torvik rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. Torvik's overall rank and rating are left off so you build your own view. Your Top 40 always shows each team's name, conference and Torvik rank.</p></div>
-  <div class="card"><h2>Start From My List</h2><p>Already have a ranking? Paste it on that tab. Teams next to each other in your list are compared three at a time, and your order for those three replaces what was there. Teams outside your list only face the two teams at the very bottom. A team that beats at least one of them is promoted, the team it passed drops out, and the promoted team keeps climbing, facing the two teams above it, for as long as it beats both. A team that loses stays out until the bottom of your list changes.</p></div>
+  <div class="card"><h2>Start From My List</h2><p>Already have a ranking? Paste it on that tab. That list also becomes the top of My Top 40, in your order, and it keeps updating as promotions and re-orders happen. Teams next to each other in your list are compared three at a time, and your order for those three replaces what was there. Teams outside your list only face the two teams at the very bottom. A team that beats at least one of them is promoted, the team it passed drops out, and the promoted team keeps climbing, facing the two teams above it, for as long as it beats both. A team that loses stays out until the bottom of your list changes.</p></div>
   <div class="card"><h2>What is missing</h2><p>Barttorvik does not publish NET, Quad records or strength of schedule, so those are not on the card. Wins Above Bubble is the closest measure of what a team has earned so far. Adding the NCAA team sheet would fill that gap.</p></div>
   <div class="card"><h2>How your Top 40 is built</h2><p>Only teams in Bart Torvik's top 50 are included. All of those teams are in one pool, so a 0-loss team, a 1-loss team and a 2-loss team can all show up in the same group, and your picks decide the order. Each group of three is built from the teams closest to each other in your own ranking, so every choice is a close call. Picking 1st and 2nd gives the third spot automatically. If two teams in a group have played each other, the result and margin are shown, and every head-to-head game between top-50 teams also gives the winner a smaller push in the ranking than a pick does. Each ranked group moves the teams on an Elo-style scale, and "All three too close" moves them only slightly. Boost adds a small rating bonus to a team you think deserves more credit, and Don't consider removes a team from your rankings for good, with a Restore button on the Top 40 tab. New teams get a rough starting placement from their record and scoring margin that fades as you make picks and never changes your Top 40.</p></div>
   <div class="card"><h2>Vs. Power 5 and Trend</h2><p>Vs. Power 5 is a team's record against Power 5 opponents. Trend is the change in a team's adjusted efficiency margin over its last 10 games compared with its full season, so ▲ means improving and ▼ means slipping. Every stat from game results shows a dash until data is loaded. Use the game calculator below, or this box if you already have the numbers.</p>
@@ -650,7 +672,7 @@ function t25Parse(text){
 }
 function t25Start(names){
   t25={ladder:names,start:[...names],seen:[...names],tried:[],pass:0,wi:0,count:0,climb:null,task:null,log:''};
-  t25picks=[]; t25hist=[]; t25Msg=''; t25save();
+  t25picks=[]; t25hist=[]; t25Msg=''; t25save(); rebuild();
 }
 function t25Import(from){
   let names;
@@ -687,6 +709,7 @@ function t25Apply(order,close){
   let msg='';
   if(task.type==='entry'){
     const c=task.c, key=c+'|'+L[n-2]+'|'+L[n-1];
+    if(!close)(t25.extra=t25.extra||[]).push(ord);
     if(close||ord[2]===c){t25.tried.push(key); msg=`${c} did not get past the bottom of your list, so it stays out.`;}
     else{
       const ext=[...L,c]; task.slots.forEach((s,j)=>{ext[s]=ord[j];});
@@ -708,7 +731,7 @@ function t25Apply(order,close){
       msg=before.every((x,j)=>x===ord[j])?`Your order held for ranks ${task.slots[0]+1}–${task.slots[2]+1}.`:`Ranks ${task.slots[0]+1}–${task.slots[2]+1} are now ${ord.map((x,j)=>(task.slots[j]+1)+'. '+x).join(', ')}.`;
     }
   }
-  t25.count++; t25.log=msg; t25.task=null; t25picks=[]; t25save();
+  t25.count++; t25.log=msg; t25.task=null; t25picks=[]; t25save(); rebuild();
 }
 function t25Pick(i){
   if(!t25||!t25.task||t25picks.includes(i))return;
@@ -718,7 +741,7 @@ function t25Pick(i){
 }
 function t25Undo(){
   if(t25picks.length){t25picks=[];render();return;}
-  if(!t25hist.length)return; t25=JSON.parse(t25hist.pop()); t25picks=[]; t25save(); render();
+  if(!t25hist.length)return; t25=JSON.parse(t25hist.pop()); t25picks=[]; t25save(); rebuild(); render();
 }
 function t25Copy(){
   const txt=t25.ladder.map((n,i)=>(i+1)+'. '+n).join('\n');
@@ -776,7 +799,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.act==='t25close'){if(t25&&t25.task){t25Apply([0,1,2],true);render();}}
   else if(t.dataset.act==='t25undo')t25Undo();
   else if(t.dataset.act==='t25copy')t25Copy();
-  else if(t.dataset.act==='t25reset'){t25=null;t25hist=[];t25picks=[];t25Msg='';t25save();render();}
+  else if(t.dataset.act==='t25reset'){t25=null;t25hist=[];t25picks=[];t25Msg='';t25save();rebuild();render();}
   else if(t.dataset.act==='undo')undo();
   else if(t.dataset.act==='close')tooClose();
   else if(t.dataset.act==='skip'){nextTriple();render();}
