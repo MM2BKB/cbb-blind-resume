@@ -1,3 +1,4 @@
+Augustana (IL)
 Bob Jones
 Carolina University
 Central Penn
@@ -6,6 +7,7 @@ Eastern Oregon
 Ecclesia
 Hartwick
 Haskell
+Jarvis Christian
 Kutztown
 Loras
 Maine Augusta
@@ -25,5 +27,6 @@ Trinity College of Jacksonville
 Vassar
 Virginia Lynchburg
 Waldorf
+Wartburg
 Washington Adventist
 Winston-Salem State
