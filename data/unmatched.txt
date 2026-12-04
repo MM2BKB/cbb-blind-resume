@@ -2,22 +2,15 @@ Alfred State
 Augustana (IL)
 Bob Jones
 Brescia
-Carolina University
-Champion Christian
 Christendom
 Eastern Oregon
-Ecclesia
 Florida Polytechnic
 Haskell
 Jarvis Christian
 Johnson C. Smith
 Kansas Christian
-Kutztown
-Loras
-Maine Augusta
 Mission
 Mitchell
-Mount Marty
 North Central (MN)
 Penn State Scranton
 Penn State York
@@ -26,11 +19,6 @@ Piedmont
 Randall
 Rhodes
 St. Francis (IL)
-Toccoa Falls
 Trinity College of Jacksonville
-Vassar
 Virginia Lynchburg
-Waldorf
 Wartburg
-Washington Adventist
-Winston-Salem State
