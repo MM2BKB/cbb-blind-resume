@@ -1,13 +1,10 @@
 Alfred State
 Alice Lloyd
 Augustana (IL)
-Bob Jones
 Brescia
 Calumet St. Joseph
 Christendom
-Eastern Oregon
 Florida Polytechnic
-Haskell
 Jarvis Christian
 Johnson C. Smith
 Kansas Christian
@@ -18,14 +15,9 @@ Mission
 Mitchell
 North Carolina Wesleyan
 North Central (MN)
-Penn State Scranton
-Penn State York
 Pensacola Christian
-Piedmont
-Randall
 Rhodes
 St. Francis (IL)
-Trinity College of Jacksonville
 Virginia Lynchburg
 Wartburg
 William Peace
