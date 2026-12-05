@@ -1,7 +1,9 @@
 Alfred State
+Alice Lloyd
 Augustana (IL)
 Bob Jones
 Brescia
+Calumet St. Joseph
 Christendom
 Eastern Oregon
 Florida Polytechnic
@@ -9,8 +11,12 @@ Haskell
 Jarvis Christian
 Johnson C. Smith
 Kansas Christian
+Life University
+Maine Maritime
+Medgar Evers
 Mission
 Mitchell
+North Carolina Wesleyan
 North Central (MN)
 Penn State Scranton
 Penn State York
@@ -22,3 +28,4 @@ St. Francis (IL)
 Trinity College of Jacksonville
 Virginia Lynchburg
 Wartburg
+William Peace
