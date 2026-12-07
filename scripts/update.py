@@ -202,20 +202,31 @@ def _net_from_json(payload):
         low = {str(k).strip().lower(): v for k, v in d.items()}
         rk = low.get("rank") or low.get("rk") or low.get("net")
         sc = low.get("school") or low.get("team") or low.get("name")
+        quads = []
+        for q in "1234":
+            v = next((str(low[k]).strip() for k in (f"quad {q}", f"quad{q}", f"q{q}", f"quad_{q}") if k in low), "")
+            quads.append(v if re.fullmatch(r"\d+-\d+", v) else "")
         try:
-            out.append((int(str(rk).strip()), str(sc).strip()))
+            out.append((int(str(rk).strip()), str(sc).strip(), quads))
         except (TypeError, ValueError):
             continue
     return out
 
 def _net_from_html(text):
     """[(rank, school)] from the rankings table on ncaa.com, or []."""
-    out = []
+    out, qcol = [], {}
     for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, flags=re.S | re.I):
         cells = [re.sub(r"<[^>]+>", "", c).replace("&amp;", "&").replace("&#039;", "'").replace("&#39;", "'").strip()
                  for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)]
+        low = [c.lower() for c in cells]
+        if "quad 1" in low:
+            qcol = {q: low.index(f"quad {q}") for q in "1234" if f"quad {q}" in low}
         if len(cells) >= 2 and cells[0].isdigit() and cells[1]:
-            out.append((int(cells[0]), cells[1]))
+            quads = []
+            for q in "1234":
+                v = cells[qcol[q]] if q in qcol and qcol[q] < len(cells) else ""
+                quads.append(v if re.fullmatch(r"\d+-\d+", v) else "")
+            out.append((int(cells[0]), cells[1], quads))
     return out
 
 def fetch_net(mapper):
@@ -239,10 +250,11 @@ def fetch_net(mapper):
         except Exception as e:
             log("NET fetch failed from", url, ":", e)
             continue
-        ranks = {}
-        for rk, school in rows:
+        ranks, qd = {}, {}
+        for rk, school, quads in rows:
             if 1 <= rk <= 400 and school:
                 ranks.setdefault(rk, school)
+                qd.setdefault(rk, quads)
         if len(ranks) < 300:
             log("NET table from", url, "had only", len(ranks), "rows")
             continue
@@ -250,7 +262,7 @@ def fetch_net(mapper):
         for rk, school in sorted(ranks.items()):
             name, ok = mapper(school)
             if ok:
-                out[name] = rk
+                out[name] = (rk, qd.get(rk, [""] * 4))
             else:
                 mapper.unmatched.discard(school)
                 mapper.net_unmatched.append(f"{rk} {school}")
@@ -364,8 +376,8 @@ def main():
     if net:
         with open(NET_CSV, "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
-            w.writerow(["rank", "team"])
-            w.writerows(sorted((rk, n) for n, rk in net.items()))
+            w.writerow(["rank", "team", "q1", "q2", "q3", "q4"])
+            w.writerows(sorted((rk, n, *q) for n, (rk, q) in net.items()))
 
     games = {g[5]: g for g in read_games() if g[5]}
     undated = [g for g in read_games() if not g[5]]

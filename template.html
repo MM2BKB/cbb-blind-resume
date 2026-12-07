@@ -244,8 +244,10 @@ const TEAMS=RAW.split('\n').map((ln,i)=>{
 });
 /* NET rank by team name, written by the daily update. If it ever fails to load, ranks fall back to Torvik order and every label says so. */
 const NETRK={{NET}};
+const NETQ={{NETQ}};   /* NCAA Quad 1-4 records by team, from the same NET table */
 const SRC='{{SRC}}';
 if(SRC==='NET')TEAMS.forEach(t=>{t.rk=NETRK[t.name]||(400+t.trk);});
+TEAMS.forEach(t=>{const q=NETQ[t.name]; t.quad=q&&q.every(x=>/^\d+-\d+$/.test(x))?q.map(x=>x.split('-').map(Number)):null;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 /* ---------- ROWS ---------- */
@@ -265,7 +267,10 @@ const GROUPS=[
   {l:'Adj. offense',f:t=>t.oe.toFixed(1)},
   {l:'Adj. defense',f:t=>t.de.toFixed(1)}]},
  {g:'Strength of results',rows:[
-  {l:'Vs. Power 5',f:t=>t.p5?rec(t.p5):'—'},
+  {l:'Quad 1',f:t=>t.quad?rec(t.quad[0]):'—'},
+  {l:'Quad 2',f:t=>t.quad?rec(t.quad[1]):'—'},
+  {l:'Quad 3',f:t=>t.quad?rec(t.quad[2]):'—'},
+  {l:'Quad 4',f:t=>t.quad?rec(t.quad[3]):'—'},
   {l:'Vs. top 50',f:t=>t.t50?rec(t.t50):'—'},
   {l:`Best win (opp. ${SRC} rank)`,f:t=>fmtRk(bestWin(t))},
   {l:`Worst loss (opp. ${SRC} rank)`,f:t=>fmtRk(worstLoss(t))}]},
@@ -286,7 +291,9 @@ const METRICS=[
  {k:'Wins Above Bubble',get:t=>t.wab,low:false},
  {k:'Win percentage',get:t=>t.w/(t.w+t.l),low:false},
  {k:'Losses',get:t=>t.l,low:true},
- {k:'Record vs Power 5',get:t=>t.p5&&(t.p5[0]+t.p5[1])?t.p5[0]/(t.p5[0]+t.p5[1]):null,low:false},
+ {k:'Quad 1 wins',get:t=>t.quad?t.quad[0][0]:null,low:false},
+ {k:'Quad 1 losses',get:t=>t.quad?t.quad[0][1]:null,low:true},
+ {k:'Quad 3 and 4 losses',get:t=>t.quad?t.quad[2][1]+t.quad[3][1]:null,low:true},
  {k:'Recent trend',get:t=>t.trend==null?null:t.trend,low:false},
  {k:'Record vs top 50',get:t=>t.t50&&(t.t50[0]+t.t50[1])?t.t50[0]/(t.t50[0]+t.t50[1]):null,low:false},
  {k:'Best win',get:t=>bestWin(t),low:true},
@@ -296,7 +303,7 @@ const METRICS=[
 ];
 
 /* ---------- OPTIONAL EXTRA DATA ----------
-   Lines of: Team,P5 wins,P5 losses,Trend   (trend = recent adjusted margin minus season margin, per 100 poss.)
+   Lines of: Team,Trend   (trend = recent adjusted margin minus season margin, per 100 poss.)
    Leave a cell empty to skip it. A header line is fine. */
 const XKEY='cbb-blind-resume-extra-v1';
 let xStatus='';
@@ -307,9 +314,8 @@ function applyExtra(text){
   text.split(/\r?\n/).forEach(ln=>{
     const c=ln.split(',').map(x=>x.trim()); if(c.length<2||!c[0])return;
     const t=byName.get(norm(c[0])); if(!t){ if(/\d/.test(c.slice(1).join(''))) miss.push(c[0]); return; }
-    const w=c[1]===''?NaN:+c[1], l=c[2]===undefined||c[2]===''?NaN:+c[2], tr=c[3]===undefined||c[3]===''?NaN:+c[3];
+    const tv=c.length>=4?c[3]:c[1], tr=tv===undefined||tv===''?NaN:+tv;
     let hit=false;
-    if(!isNaN(w)&&!isNaN(l)){t.p5=[w,l];hit=true;}
     if(!isNaN(tr)){t.trend=tr;hit=true;}
     if(hit)ok++;
   });
@@ -320,7 +326,7 @@ try{const x=localStorage.getItem(XKEY); if(x)applyExtra(x);}catch(e){}
 
 /* ---------- GAME RESULTS CALCULATOR ----------
    One game per line: Team,Opponent,TeamScore,OppScore  (list each game once, oldest first).
-   Computes record vs Power 5 and top 50, margin vs top 75 / others, and trend
+   Computes record vs top 50, margin vs top 75 / others, and trend
    (average margin over the last 10 games minus the season average, needs 8+ games). */
 /* Daily log of finals, appended by a scheduled task. Format: Team,Opponent,TeamScore,OppScore,gameId (oldest first; new games go just above the marker line)
    Use Torvik names for teams in the ratings list; any other school keeps its plain name. */
@@ -575,15 +581,15 @@ function renderLens(){
 function renderAbout(){
   $('view-about').innerHTML=`
   <div class="card"><h2>The idea</h2><p>Every team shows up as an anonymous resume. You rank groups of three by how tournament-worthy they look. Reputation and jersey colors stay out of it.</p></div>
-  <div class="card"><h2>What is on a resume</h2><p>Record, record against the top 50 and Power 5, best win and worst loss (as the opponent's ${SRC} rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. The NET rank and Torvik rating of the team itself are left off so you build your own view. Your Top 40 always shows each team's name, conference and ${SRC} rank.</p></div>
+  <div class="card"><h2>What is on a resume</h2><p>Record, record by NCAA quad (1 to 4) and against the top 50, best win and worst loss (as the opponent's ${SRC} rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. The NET rank and Torvik rating of the team itself are left off so you build your own view. Your Top 40 always shows each team's name, conference and ${SRC} rank.</p></div>
   <div class="card"><h2>Start From My List</h2><p>Already have a ranking? Paste it on that tab. That list also becomes the top of My Top 40, in your order, and it keeps updating as promotions and re-orders happen. Teams next to each other in your list are compared three at a time, and your order for those three replaces what was there. Teams outside your list only face the two teams at the very bottom. A team that beats at least one of them is promoted, the team it passed drops out, and the promoted team keeps climbing, facing the two teams above it, for as long as it beats both. A team that loses stays out until the bottom of your list changes.</p></div>
-  <div class="card"><h2>What is missing</h2><p>Every ranking on this site (the top-50 pool, best win, worst loss, record against the top 50) uses the NCAA NET once it has loaded, and Torvik order until then. Quad records and strength of schedule are not on the card. Wins Above Bubble is the closest measure of what a team has earned so far. Adding the NCAA team sheet would fill that gap.</p></div>
+  <div class="card"><h2>What is missing</h2><p>Every ranking on this site (the top-50 pool, best win, worst loss, record against the top 50) uses the NCAA NET once it has loaded, and Torvik order until then. Quad records come from the same NCAA table. Strength of schedule is not on the card, and Wins Above Bubble is the closest measure of what a team has earned so far.</p></div>
   <div class="card"><h2>How your Top 40 is built</h2><p>Only teams in the NCAA NET top 50 are included. All of those teams are in one pool, so a 0-loss team, a 1-loss team and a 2-loss team can all show up in the same group, and your picks decide the order. Each group of three is built from the teams closest to each other in your own ranking, so every choice is a close call. Picking 1st and 2nd gives the third spot automatically. If two teams in a group have played each other, the result and margin are shown, and every head-to-head game between top-50 teams also gives the winner a smaller push in the ranking than a pick does. Each ranked group moves the teams on an Elo-style scale, and "All three too close" moves them only slightly. Boost adds a small rating bonus to a team you think deserves more credit, and Don't consider removes a team from your rankings for good, with a Restore button on the Top 40 tab. New teams get a rough starting placement from their record and scoring margin that fades as you make picks and never changes your Top 40.</p></div>
-  <div class="card"><h2>Vs. Power 5 and Trend</h2><p>Vs. Power 5 is a team's record against Power 5 opponents. Trend is the change in a team's adjusted efficiency margin over its last 10 games compared with its full season, so ▲ means improving and ▼ means slipping. Every stat from game results shows a dash until data is loaded. Use the game calculator below, or this box if you already have the numbers.</p>
-  <p>Paste one team per line as <code>Team,P5 wins,P5 losses,Trend</code>. Team names must match the names in My Top 40, and any cell can be left empty.</p>
-  <textarea id="xdata" rows="6" style="width:100%;font:13px var(--mono);background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" placeholder="Duke,2,1,+1.8&#10;Kansas,1,0,-0.6"></textarea>
+  <div class="card"><h2>Quad records and Trend</h2><p>Quad 1 to 4 are the NCAA's records by opponent tier, taken from the NET table. Quad 1 is home games against the top 30, neutral games against the top 50 and road games against the top 75. Quad 4 is the bottom tier. Trend is the change in a team's adjusted efficiency margin over its last 10 games compared with its full season, so ▲ means improving and ▼ means slipping. Every stat from game results shows a dash until data is loaded. Use the game calculator below, or this box if you already have the numbers.</p>
+  <p>Paste one team per line as <code>Team,Trend</code>. Team names must match the names in My Top 40, and any cell can be left empty.</p>
+  <textarea id="xdata" rows="6" style="width:100%;font:13px var(--mono);background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" placeholder="Duke,+1.8&#10;Kansas,-0.6"></textarea>
   <div class="tools"><button class="btn" data-act="loadx">Load data</button><span class="hint" id="xstat">${xStatus}</span></div></div>
-  <div class="card"><h2>Game results calculator</h2><p>Game-based stats cover only the games in the log, shown on each card as "Games in log". Final scores are added automatically every day. To add a game that is missing, paste it here. Format: one per line, as <code>Team,Opponent,TeamScore,OppScore</code>. List each game once, oldest first. Anything you paste is added to the automatic log. The page fills in Vs. Power 5 (ACC, Big Ten, Big 12, SEC, Big East), Vs. top 50, margin of victory against the top 75 and against everyone else, and Trend, using the ${SRC} ranks already loaded. Trend here is average margin over the last 10 games minus the season average.</p>
+  <div class="card"><h2>Game results calculator</h2><p>Game-based stats cover only the games in the log, shown on each card as "Games in log". Final scores are added automatically every day. To add a game that is missing, paste it here. Format: one per line, as <code>Team,Opponent,TeamScore,OppScore</code>. List each game once, oldest first. Anything you paste is added to the automatic log. The page fills in Vs. top 50, margin of victory against the top 75 and against everyone else, and Trend, using the ${SRC} ranks already loaded. Trend here is average margin over the last 10 games minus the season average.</p>
   <textarea id="gdata" rows="6" style="width:100%;font:13px var(--mono);background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" placeholder="Duke,Kansas,78,74&#10;Houston,Florida,70,71"></textarea>
   <div class="tools"><button class="btn" data-act="loadg">Calculate</button><span class="hint" id="gstat">${gStatus}</span></div></div>
   <div class="card"><h2>Data timing</h2><p>Ratings and scores update automatically every day. Last update: {{UPDATED}}. Early in the season, ratings can swing a lot.</p></div>
