@@ -47,7 +47,23 @@ ALIAS = {
     "william & mary": "William & Mary", "fiu": "FIU", "florida international": "FIU",
     "usc": "USC", "ucf": "UCF", "unlv": "UNLV", "uab": "UAB", "vcu": "VCU", "smu": "SMU", "tcu": "TCU",
     "lsu": "LSU", "byu": "BYU", "unc": "North Carolina", "nc state": "N.C. State",
+    # NCAA NET table spellings
+    "st. john's (ny)": "St. John's", "miami (fl)": "Miami FL", "miami (oh)": "Miami OH", "miami (ohio)": "Miami OH",
+    "southern california": "USC", "pittsburgh": "Pittsburgh", "connecticut": "Connecticut", "la.-monroe": "Louisiana Monroe",
+    "louisiana-monroe": "Louisiana Monroe", "loyola (il)": "Loyola Chicago", "loyola chicago": "Loyola Chicago",
+    "loyola (md)": "Loyola MD", "mount st. mary's": "Mount St. Mary's", "saint mary's (ca)": "Saint Mary's",
+    "st. mary's (ca)": "Saint Mary's", "saint peter's": "Saint Peter's", "st. peter's": "Saint Peter's",
+    "san josé st.": "San Jose St.", "fdu": "Fairleigh Dickinson", "cal st. fullerton": "Cal St. Fullerton",
+    "texas a&m-cc": "Texas A&M Corpus Chris", "a&m-corpus christi": "Texas A&M Corpus Chris",
+    "ut arlington": "UT Arlington", "ut rio grande valley": "UT Rio Grande Valley", "utrgv": "UT Rio Grande Valley",
+    "cal poly": "Cal Poly", "charleston": "College of Charleston", "col. of charleston": "College of Charleston",
+    "seattle u": "Seattle", "umkc": "UMKC", "ualbany": "Albany", "fgcu": "Florida Gulf Coast",
 }
+NET_URLS = [
+    "https://ncaa-api.henrygd.me/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings",
+    "https://www.ncaa.com/rankings/basketball-men/d1/ncaa-mens-basketball-net-rankings",
+]
+NET_CSV = os.path.join(DATA, "net.csv")
 
 def log(*a):
     print(*a, flush=True)
@@ -124,11 +140,79 @@ def fetch_torvik(old_rows):
     out.sort(key=lambda x: x[0])
     return [r for _, r in out]
 
+# ---------------------------------------------------------------- NCAA NET rankings
+def _net_from_json(payload):
+    """[(rank, school)] from the JSON the NCAA API proxy returns, or []."""
+    rows = payload.get("data") if isinstance(payload, dict) else payload
+    out = []
+    for d in rows or []:
+        if not isinstance(d, dict):
+            continue
+        low = {str(k).strip().lower(): v for k, v in d.items()}
+        rk = low.get("rank") or low.get("rk") or low.get("net")
+        sc = low.get("school") or low.get("team") or low.get("name")
+        try:
+            out.append((int(str(rk).strip()), str(sc).strip()))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+def _net_from_html(text):
+    """[(rank, school)] from the rankings table on ncaa.com, or []."""
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, flags=re.S | re.I):
+        cells = [re.sub(r"<[^>]+>", "", c).replace("&amp;", "&").replace("&#039;", "'").replace("&#39;", "'").strip()
+                 for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)]
+        if len(cells) >= 2 and cells[0].isdigit() and cells[1]:
+            out.append((int(cells[0]), cells[1]))
+    return out
+
+def fetch_net(mapper):
+    """Return {team name: NET rank} for teams matched to the ratings list, or None."""
+    for url in NET_URLS:
+        rows, page, pages = [], 1, 1
+        try:
+            while page <= pages and page <= 12:
+                text = http_get(url if page == 1 else f"{url}/{page}")
+                if text.lstrip().startswith(("{", "[")):
+                    payload = json.loads(text)
+                    got = _net_from_json(payload)
+                    if isinstance(payload, dict):
+                        pages = int(payload.get("pages") or 1)
+                else:
+                    got = _net_from_html(text)
+                if not got:
+                    break
+                rows += got
+                page += 1
+        except Exception as e:
+            log("NET fetch failed from", url, ":", e)
+            continue
+        ranks = {}
+        for rk, school in rows:
+            if 1 <= rk <= 400 and school:
+                ranks.setdefault(rk, school)
+        if len(ranks) < 300:
+            log("NET table from", url, "had only", len(ranks), "rows")
+            continue
+        out = {}
+        for rk, school in sorted(ranks.items()):
+            name, ok = mapper(school)
+            if ok:
+                out[name] = rk
+            else:
+                mapper.unmatched.discard(school)
+                mapper.net_unmatched.append(f"{rk} {school}")
+        log("NET ranks loaded:", len(out), "teams matched from", url, "(", len(mapper.net_unmatched), "unmatched )")
+        return out
+    return None
+
 # ---------------------------------------------------------------- ESPN scores
 class Mapper:
     def __init__(self, names):
         self.by_norm = {norm(n): n for n in names}
         self.unmatched = set()
+        self.net_unmatched = []
     def __call__(self, school):
         a = ALIAS.get(school.lower())
         if a and norm(a) in self.by_norm:
@@ -224,6 +308,13 @@ def main():
             csv.writer(f, lineterminator="\n").writerows(teams)
         log("Ratings updated:", len(teams), "teams")
     mapper = Mapper([r[0] for r in teams])
+    net = fetch_net(mapper)
+    net_ok = net is not None
+    if net:
+        with open(NET_CSV, "w", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["rank", "team"])
+            w.writerows(sorted((rk, n) for n, rk in net.items()))
 
     games = {g[5]: g for g in read_games() if g[5]}
     undated = [g for g in read_games() if not g[5]]
@@ -261,8 +352,10 @@ def main():
         w.writerows(rows)
     with open(UNMATCHED, "w") as f:
         f.write("\n".join(sorted(mapper.unmatched)) + "\n")
+        if mapper.net_unmatched:
+            f.write("NET names with no match:\n" + "\n".join(mapper.net_unmatched) + "\n")
     meta.update({"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-                 "torvik_ok": torvik_ok, "games": len(rows), "espn_errors": errors, "fetched": sorted(fetched)})
+                 "torvik_ok": torvik_ok, "net_ok": net_ok, "games": len(rows), "espn_errors": errors, "fetched": sorted(fetched)})
     json.dump(meta, open(META_JSON, "w"), indent=1)
     log(f"Games saved: {len(rows)} (ESPN errors: {errors}, unmatched school names: {len(mapper.unmatched)})")
 

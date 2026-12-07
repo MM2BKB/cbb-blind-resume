@@ -220,7 +220,7 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
     </div>
   </header>
 
-  <div class="banner"><b>Updated daily.</b> Ratings come from Bart Torvik and scores from the ESPN scoreboard. Last update: {{UPDATED}}.</div>
+  <div class="banner"><b>Updated daily.</b> Rankings use {{SRC}}, ratings come from Bart Torvik and scores from the ESPN scoreboard. Last update: {{UPDATED}}.</div>
 
   <section id="view-compare"></section>
   <section id="view-rank" hidden></section>
@@ -234,14 +234,18 @@ tr.tiers td{font:500 11px var(--mono);letter-spacing:.08em;text-transform:upperc
 
 <script>
 /* ---------- DATA ----------
-   Source: barttorvik.com, Nov 16 2026. One team per line, in rank order:
+   Ratings: barttorvik.com. One team per line, in Torvik order (used only to identify teams; every rank shown is the NET rank, see NETRK below):
    name,conference,record,AdjOE,AdjDE,Barthag,AdjTempo,WAB */
 const RAW=`{{RAW}}`;
 const TEAMS=RAW.split('\n').map((ln,i)=>{
   const [name,conf,rc,oe,de,bar,tempo,wab]=ln.split(',');
   const [w,l]=rc.split('-').map(Number);
-  return {id:i,g:[],name,conf,w,l,w0:w,l0:l,oe:+oe,de:+de,bar:+bar,tempo:+tempo,wab:+wab,rk:i+1,code:'R-'+(100+((i*53)%900))};
+  return {id:i,g:[],name,conf,w,l,w0:w,l0:l,oe:+oe,de:+de,bar:+bar,tempo:+tempo,wab:+wab,rk:i+1,trk:i+1,code:'R-'+(100+((i*53)%900))};
 });
+/* NET rank by team name, written by the daily update. If it ever fails to load, ranks fall back to Torvik order and every label says so. */
+const NETRK={{NET}};
+const SRC='{{SRC}}';
+if(SRC==='NET')TEAMS.forEach(t=>{t.rk=NETRK[t.name]||(400+t.trk);});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 /* ---------- ROWS ---------- */
@@ -263,8 +267,8 @@ const GROUPS=[
  {g:'Strength of results',rows:[
   {l:'Vs. Power 5',f:t=>t.p5?rec(t.p5):'—'},
   {l:'Vs. top 50',f:t=>t.t50?rec(t.t50):'—'},
-  {l:'Best win (opp. Torvik rank)',f:t=>fmtRk(bestWin(t))},
-  {l:'Worst loss (opp. Torvik rank)',f:t=>fmtRk(worstLoss(t))}]},
+  {l:`Best win (opp. ${SRC} rank)`,f:t=>fmtRk(bestWin(t))},
+  {l:`Worst loss (opp. ${SRC} rank)`,f:t=>fmtRk(worstLoss(t))}]},
  {g:'Average margin of victory',rows:[
   {l:'Vs. top 75',f:t=>movFmt(t.mov75)},
   {l:'Vs. all others',f:t=>movFmt(t.movN)}]},
@@ -439,7 +443,7 @@ const PRIOR={};
   const zw=z(t=>t.wab), zm=z(t=>t.oe-t.de);
   TEAMS.forEach(t=>{PRIOR[t.id]=120*(0.5*zw(t.wab)+0.5*zm(t.oe-t.de));});
 })();
-const POOL_MAX=50;  /* only teams in Bart Torvik's top 50 are compared */
+const POOL_MAX=50;  /* only teams in the NET top 50 are compared */
 const tierPool=k=>TEAMS.filter(t=>t.rk<=POOL_MAX&&tierOf(t)===k&&!drop.has(t.id));
 const bonus=t=>boost.has(t.id)?BOOST:0;
 const pscore=(k,t)=>eloT[k][t.id]+bonus(t)+PRIOR[t.id]/(1+playsT[k][t.id]);
@@ -541,11 +545,11 @@ function renderRank(){
   const seenT=rankedTeams();
   const list=seenT.slice(0,40);
   let h=`<div class="tools" style="margin:0 0 12px"><span class="hint">${votes.length} groups ranked · ${seenT.length} teams seen</span></div>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>WAB</th><th>Torvik</th><th></th></tr></thead><tbody>`;
+  <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>WAB</th><th>${SRC}</th><th></th></tr></thead><tbody>`;
   list.forEach((t,i)=>{
     h+=`<tr><td class="rk">${i+1}</td><td><b>${t.name}</b></td><td>${t.conf}</td><td class="n">${rec([t.w,t.l])}</td><td class="n">${sg(t.wab)}</td><td class="n">${t.rk}</td><td><button class="mini ${boost.has(t.id)?'on':''}" data-act="boost" data-id="${t.id}">${boost.has(t.id)?'★ Boosted':'☆ Boost'}</button> <button class="mini" data-act="drop" data-id="${t.id}">Remove</button></td></tr>`;
   });
-  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. Spots after that start in Torvik order and move as teams beat the bottom of your list or you rank groups on the Compare tab.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
+  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. Spots after that start in ${SRC} order and move as teams beat the bottom of your list or you rank groups on the Compare tab.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
   const gone=[...drop].map(i=>TEAMS[i]);
   if(gone.length)h+=`<div class="card" style="margin-top:14px"><h2>Not considered (${gone.length})</h2><p>${gone.map(t=>`${t.name} <button class="mini" data-act="restore" data-id="${t.id}">Restore</button>`).join(' &nbsp; ')}</p></div>`;
   el.innerHTML=h;
@@ -571,15 +575,15 @@ function renderLens(){
 function renderAbout(){
   $('view-about').innerHTML=`
   <div class="card"><h2>The idea</h2><p>Every team shows up as an anonymous resume. You rank groups of three by how tournament-worthy they look. Reputation and jersey colors stay out of it.</p></div>
-  <div class="card"><h2>What is on a resume</h2><p>Record, record against the top 50 and Power 5, best win and worst loss (as the opponent's Torvik rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. Torvik's overall rank and rating are left off so you build your own view. Your Top 40 always shows each team's name, conference and Torvik rank.</p></div>
+  <div class="card"><h2>What is on a resume</h2><p>Record, record against the top 50 and Power 5, best win and worst loss (as the opponent's ${SRC} rank), margin of victory, Wins Above Bubble, adjusted offense and defense per 100 possessions, and adjusted tempo. The NET rank and Torvik rating of the team itself are left off so you build your own view. Your Top 40 always shows each team's name, conference and ${SRC} rank.</p></div>
   <div class="card"><h2>Start From My List</h2><p>Already have a ranking? Paste it on that tab. That list also becomes the top of My Top 40, in your order, and it keeps updating as promotions and re-orders happen. Teams next to each other in your list are compared three at a time, and your order for those three replaces what was there. Teams outside your list only face the two teams at the very bottom. A team that beats at least one of them is promoted, the team it passed drops out, and the promoted team keeps climbing, facing the two teams above it, for as long as it beats both. A team that loses stays out until the bottom of your list changes.</p></div>
-  <div class="card"><h2>What is missing</h2><p>Barttorvik does not publish NET, Quad records or strength of schedule, so those are not on the card. Wins Above Bubble is the closest measure of what a team has earned so far. Adding the NCAA team sheet would fill that gap.</p></div>
-  <div class="card"><h2>How your Top 40 is built</h2><p>Only teams in Bart Torvik's top 50 are included. All of those teams are in one pool, so a 0-loss team, a 1-loss team and a 2-loss team can all show up in the same group, and your picks decide the order. Each group of three is built from the teams closest to each other in your own ranking, so every choice is a close call. Picking 1st and 2nd gives the third spot automatically. If two teams in a group have played each other, the result and margin are shown, and every head-to-head game between top-50 teams also gives the winner a smaller push in the ranking than a pick does. Each ranked group moves the teams on an Elo-style scale, and "All three too close" moves them only slightly. Boost adds a small rating bonus to a team you think deserves more credit, and Don't consider removes a team from your rankings for good, with a Restore button on the Top 40 tab. New teams get a rough starting placement from their record and scoring margin that fades as you make picks and never changes your Top 40.</p></div>
+  <div class="card"><h2>What is missing</h2><p>Every ranking on this site (the top-50 pool, best win, worst loss, record against the top 50) uses the NCAA NET once it has loaded, and Torvik order until then. Quad records and strength of schedule are not on the card. Wins Above Bubble is the closest measure of what a team has earned so far. Adding the NCAA team sheet would fill that gap.</p></div>
+  <div class="card"><h2>How your Top 40 is built</h2><p>Only teams in the NCAA NET top 50 are included. All of those teams are in one pool, so a 0-loss team, a 1-loss team and a 2-loss team can all show up in the same group, and your picks decide the order. Each group of three is built from the teams closest to each other in your own ranking, so every choice is a close call. Picking 1st and 2nd gives the third spot automatically. If two teams in a group have played each other, the result and margin are shown, and every head-to-head game between top-50 teams also gives the winner a smaller push in the ranking than a pick does. Each ranked group moves the teams on an Elo-style scale, and "All three too close" moves them only slightly. Boost adds a small rating bonus to a team you think deserves more credit, and Don't consider removes a team from your rankings for good, with a Restore button on the Top 40 tab. New teams get a rough starting placement from their record and scoring margin that fades as you make picks and never changes your Top 40.</p></div>
   <div class="card"><h2>Vs. Power 5 and Trend</h2><p>Vs. Power 5 is a team's record against Power 5 opponents. Trend is the change in a team's adjusted efficiency margin over its last 10 games compared with its full season, so ▲ means improving and ▼ means slipping. Every stat from game results shows a dash until data is loaded. Use the game calculator below, or this box if you already have the numbers.</p>
   <p>Paste one team per line as <code>Team,P5 wins,P5 losses,Trend</code>. Team names must match the names in My Top 40, and any cell can be left empty.</p>
   <textarea id="xdata" rows="6" style="width:100%;font:13px var(--mono);background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" placeholder="Duke,2,1,+1.8&#10;Kansas,1,0,-0.6"></textarea>
   <div class="tools"><button class="btn" data-act="loadx">Load data</button><span class="hint" id="xstat">${xStatus}</span></div></div>
-  <div class="card"><h2>Game results calculator</h2><p>Game-based stats cover only the games in the log, shown on each card as "Games in log". Final scores are added automatically every day. To add a game that is missing, paste it here. Format: one per line, as <code>Team,Opponent,TeamScore,OppScore</code>. List each game once, oldest first. Anything you paste is added to the automatic log. The page fills in Vs. Power 5 (ACC, Big Ten, Big 12, SEC, Big East), Vs. top 50, margin of victory against the top 75 and against everyone else, and Trend, using the Torvik ranks already loaded. Trend here is average margin over the last 10 games minus the season average.</p>
+  <div class="card"><h2>Game results calculator</h2><p>Game-based stats cover only the games in the log, shown on each card as "Games in log". Final scores are added automatically every day. To add a game that is missing, paste it here. Format: one per line, as <code>Team,Opponent,TeamScore,OppScore</code>. List each game once, oldest first. Anything you paste is added to the automatic log. The page fills in Vs. Power 5 (ACC, Big Ten, Big 12, SEC, Big East), Vs. top 50, margin of victory against the top 75 and against everyone else, and Trend, using the ${SRC} ranks already loaded. Trend here is average margin over the last 10 games minus the season average.</p>
   <textarea id="gdata" rows="6" style="width:100%;font:13px var(--mono);background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px" placeholder="Duke,Kansas,78,74&#10;Houston,Florida,70,71"></textarea>
   <div class="tools"><button class="btn" data-act="loadg">Calculate</button><span class="hint" id="gstat">${gStatus}</span></div></div>
   <div class="card"><h2>Data timing</h2><p>Ratings and scores update automatically every day. Last update: {{UPDATED}}. Early in the season, ratings can swing a lot.</p></div>
@@ -847,7 +851,7 @@ function renderToday(){
   const dl=new Date(day+'T12:00:00').toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
   let h=`<div class="card"><h2>Playing today <button class="mini" data-act="todaytoggle">${todayHidden?'Show':'Hide'}</button></h2>`;
   if(todayHidden){h+='<p class="hint">Hidden, so the names do not give anything away while you rank.</p></div>';el.innerHTML=h;return;}
-  h+=`<div class="day">${dl} · Torvik top ${POOL_MAX}</div>`;
+  h+=`<div class="day">${dl} · ${SRC} top ${POOL_MAX}</div>`;
   if(!have)h+='<p class="hint">Today\'s schedule has not loaded yet. It refreshes with each site update.</p>';
   else if(!games.length)h+='<p class="hint">No top-50 teams play today.</p>';
   else{
