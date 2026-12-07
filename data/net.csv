@@ -77,6 +77,7 @@ rank,team
 76,Davidson
 77,Tennessee Tech
 78,VCU
+79,South Florida
 80,Wright St.
 81,Penn St.
 82,Villanova
@@ -98,6 +99,8 @@ rank,team
 98,Charlotte
 99,Rhode Island
 100,Old Dominion
+101,Western Kentucky
+102,Northern Illinois
 103,Seattle
 104,San Diego
 105,Boise St.
@@ -106,8 +109,10 @@ rank,team
 108,Sam Houston St.
 109,McNeese St.
 110,Purdue
+111,UNC Wilmington
 112,Loyola Chicago
 113,Saint Joseph's
+114,Central Arkansas
 115,Dayton
 116,James Madison
 117,Columbia
@@ -119,11 +124,14 @@ rank,team
 123,Oklahoma
 124,Appalachian St.
 125,Illinois St.
+126,Stephen F. Austin
 127,UC Irvine
 128,Furman
 129,Akron
 130,Fordham
+131,Western Michigan
 132,Rice
+133,Florida Atlantic
 134,Liberty
 135,Siena
 136,Colgate
@@ -138,6 +146,7 @@ rank,team
 145,North Texas
 146,Princeton
 147,Elon
+148,Lamar
 149,Towson
 150,Samford
 151,Texas A&M Corpus Chris
@@ -149,14 +158,18 @@ rank,team
 157,San Jose St.
 158,UMass Lowell
 159,Pacific
+160,Boston University
 161,Oral Roberts
 162,Penn
+163,Cal St. Northridge
 164,Ohio
 165,Cornell
 166,Louisiana Tech
 167,Stony Brook
+168,North Carolina A&T
 169,Illinois Chicago
 170,Evansville
+171,Southern Illinois
 172,Radford
 173,Fresno St.
 174,Houston Christian
@@ -165,28 +178,40 @@ rank,team
 177,Washington St.
 178,San Francisco
 179,American
+180,St. Thomas
 181,Hawaii
 182,Howard
+183,Cal St. Bakersfield
 184,Belmont
 185,Kennesaw St.
 186,Utah
 187,South Dakota St.
+188,East Tennessee St.
 189,UT Arlington
 190,UTEP
 191,Valparaiso
+192,Charleston
 193,UAB
 194,Massachusetts
+195,Central Michigan
+196,Northern Arizona
 197,Kansas St.
 198,Longwood
+199,Western Carolina
 200,Mercer
 201,Yale
 202,Long Beach St.
 203,UT Rio Grande Valley
+204,Queens
+205,North Alabama
 206,Buffalo
 207,Youngstown St.
 208,Cal Poly
+209,Loyola Marymount
 210,Northeastern
+211,Middle Tennessee
 212,Merrimack
+213,Eastern Michigan
 214,Drexel
 215,Florida Gulf Coast
 216,Toledo
@@ -211,6 +236,7 @@ rank,team
 235,Monmouth
 236,UMKC
 237,South Alabama
+238,Charleston Southern
 239,Southern Miss
 240,La Salle
 241,East Texas A&M
@@ -229,10 +255,13 @@ rank,team
 254,Troy
 255,Fairfield
 256,UTSA
+257,Georgia Southern
 258,Binghamton
 259,Nebraska Omaha
 260,The Citadel
 261,Idaho
+262,Eastern Kentucky
+263,Eastern Washington
 264,VMI
 265,Jacksonville St.
 266,UC San Diego
@@ -244,12 +273,15 @@ rank,team
 272,Lipscomb
 273,Bryant
 274,Harvard
+275,Southeastern Louisiana
+276,Northern Iowa
 277,Cleveland St.
 278,North Florida
 279,Lehigh
 280,Purdue Fort Wayne
 281,North Dakota St.
 282,UNC Greensboro
+283,SIU Edwardsville
 284,South Dakota
 285,Indiana St.
 286,Jackson St.
@@ -260,21 +292,25 @@ rank,team
 291,Dartmouth
 292,Little Rock
 293,Vermont
+294,Northern Kentucky
 295,Iona
 296,New Haven
 297,Lindenwood
 298,Chicago St.
 299,Bradley
 300,Weber St.
+301,Prairie View A&M
 302,Maine
 303,Sacred Heart
 304,Brown
 305,Marist
 306,South Carolina St.
+307,Central Connecticut
 308,Bucknell
 309,Sacramento St.
 310,UMBC
 311,Louisiana
+312,Northern Colorado
 313,Coastal Carolina
 314,Morehead St.
 315,Nicholls St.
@@ -282,22 +318,32 @@ rank,team
 317,Stetson
 318,Wagner
 319,Cal Baptist
+320,Southern Indiana
+321,Southeast Missouri St.
 322,Mercyhurst
 323,Winthrop
 324,Stonehill
 325,Le Moyne
 326,Jacksonville
 327,Saint Peter's
+328,Army
 329,Oakland
+330,Mississippi Valley St.
 331,Quinnipiac
+332,West Georgia
 333,Manhattan
 334,Missouri St.
 335,Niagara
 336,Robert Morris
 337,New Orleans
 338,Hampton
+339,North Carolina Central
 340,Delaware St.
+341,Incarnate Word
+342,Southern
+343,Louisiana Monroe
 344,Coppin St.
+345,Western Illinois
 346,Gardner Webb
 347,USC Upstate
 348,Southern Utah
@@ -306,11 +352,15 @@ rank,team
 351,Mount St. Mary's
 352,NJIT
 353,Norfolk St.
+354,Eastern Illinois
 355,Texas Southern
 356,Rider
+357,Maryland Eastern Shore
 358,Detroit Mercy
 359,Morgan St.
 360,Holy Cross
 361,Loyola MD
 362,Canisius
+363,Alcorn St.
 364,Florida A&M
+365,Arkansas Pine Bluff
