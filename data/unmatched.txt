@@ -1,6 +1,5 @@
 Alfred State
 Alice Lloyd
-Augustana (IL)
 Bob Jones
 Brescia
 Bryant & Stratton-Albany
@@ -10,7 +9,6 @@ Defiance
 Evergreen State
 Florida Polytechnic
 Grace (CA)
-Jarvis Christian
 Johnson & Wales
 Johnson C. Smith
 Kansas Christian
@@ -29,7 +27,6 @@ Southern Virginia
 St. Ambrose
 UNT Dallas
 Warren Wilson
-Wartburg
 Welch
 West Coast Baptist
 William Peace
