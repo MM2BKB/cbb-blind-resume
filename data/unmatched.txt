@@ -1,11 +1,9 @@
-Alfred State
 Alice Lloyd
 Apprentice School
 Arkansas Baptist
 Barry
 Bethesda
 Bob Jones
-Brescia
 Bryant & Stratton-Albany
 Bryant & Stratton-Syracuse
 Calumet St. Joseph
@@ -15,14 +13,11 @@ Cornerstone
 Defiance
 Dillard
 Evergreen State
-Florida Polytechnic
 Grace (CA)
 Hardin Simmons
 Hawaiʻi Hilo
 Jarvis Christian
 Johnson & Wales
-Johnson C. Smith
-Kansas Christian
 Life University
 Maine Maritime
 Medgar Evers
@@ -30,10 +25,8 @@ Mission
 North Carolina Wesleyan
 Northwest University
 Oakwood
-Pensacola Christian
 Point
 Rhode Island College
-Rhodes
 SUNY Canton
 Saint Xavier
 Southern Virginia
