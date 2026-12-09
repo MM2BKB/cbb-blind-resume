@@ -1,4 +1,3 @@
-Alice Lloyd
 Apprentice School
 Arkansas Baptist
 Barry
@@ -7,7 +6,6 @@ Bluefield
 Bob Jones
 Bryant & Stratton-Albany
 Bryant & Stratton-Syracuse
-Calumet St. Joseph
 Cheyney (PA)
 Christendom
 Cornerstone
@@ -20,12 +18,8 @@ Hawaiʻi Hilo
 Jarvis Christian
 Johnson & Wales
 Justice
-Life University
-Maine Maritime
-Medgar Evers
 Mission
 Nelson American Indian
-North Carolina Wesleyan
 Northwest University
 Oakwood
 Point
@@ -42,5 +36,4 @@ Welch
 West Coast Baptist
 Western Oregon
 Wheaton (MA)
-William Peace
 York (NY)
