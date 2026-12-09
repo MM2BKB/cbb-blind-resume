@@ -3,6 +3,7 @@ Apprentice School
 Arkansas Baptist
 Barry
 Bethesda
+Bluefield
 Bob Jones
 Bryant & Stratton-Albany
 Bryant & Stratton-Syracuse
@@ -18,10 +19,12 @@ Hardin Simmons
 Hawaiʻi Hilo
 Jarvis Christian
 Johnson & Wales
+Justice
 Life University
 Maine Maritime
 Medgar Evers
 Mission
+Nelson American Indian
 North Carolina Wesleyan
 Northwest University
 Oakwood
@@ -30,6 +33,7 @@ Rhode Island College
 SUNY Canton
 Saint Xavier
 Southern Virginia
+Spalding
 St. Ambrose
 UNT Dallas
 Voorhees
