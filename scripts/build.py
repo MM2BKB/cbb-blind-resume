@@ -21,17 +21,25 @@ def jload(name, default):
         return json.load(open(d(name)))
     except (OSError, ValueError):
         return default
-def js(x): return json.dumps(x, separators=(",", ":")).replace("</", "<\\/")
+# JSON for embedding inside an HTML <script>: escape the characters that could
+# end the script or start a comment, so a poisoned feed value can't break out.
+def js(x): return json.dumps(x, separators=(",", ":")).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+# Text that will sit inside a `backtick` template literal in an inline script:
+# drop backticks and backslashes (string/escape breakout) and $ (${} interpolation),
+# and neutralize "<" so "</script>" can't close the tag. Real team data is unaffected.
+def tl(s): return str(s).replace("\\", "").replace("`", "").replace("$", "").replace("<", "\\u003c")
 
 # ------------------------------------------------------------------ data
-raw = open(d("teams.csv")).read().strip("\n").replace("`", "")
-teams = [r for r in csv.reader(raw.splitlines()) if len(r) >= 8]
+raw_src = open(d("teams.csv")).read().strip("\n")
+teams = [r for r in csv.reader(raw_src.splitlines()) if len(r) >= 8]
+raw = tl(raw_src)
 game_rows = []
 with open(d("games.csv"), newline="") as f:
     for r in list(csv.reader(f))[1:]:
         if len(r) >= 6:
             game_rows.append(r)
-lines = [",".join(x.replace("`", "").replace(",", " ") if i < 2 else x for i, x in enumerate(r[1:6] + [r[0]])) for r in game_rows]
+lines = [",".join((tl(x).replace(",", " ") if i < 2 else tl(x)) for i, x in enumerate(r[1:6] + [r[0]])) for r in game_rows]
 meta = jload("meta.json", {})
 sched = jload("schedule.json", {"games": []})
 future = jload("future.json", {"games": []})
@@ -91,7 +99,17 @@ def header(active):
 <script>(function(){{var ss=new Date('2027-03-14T18:00:00-05:00'),n=Math.ceil((ss-Date.now())/864e5),e=document.getElementById('fc-ss');
 if(e)e.innerHTML=n>1?'Selection Sunday in <b>'+n+' days</b>':n===1?'Selection Sunday is <b>tomorrow</b>':n===0?'<b>Selection Sunday</b> is today':'';}})();</script>"""
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+CSP = ("<meta http-equiv=\"Content-Security-Policy\" content=\""
+       "default-src 'self'; "
+       "script-src 'self' 'unsafe-inline'; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src 'self' https://fonts.gstatic.com; "
+       "img-src 'self' data: https://*.espncdn.com; "
+       "connect-src 'self' https://site.api.espn.com; "
+       "object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; "
+       "upgrade-insecure-requests\">")
+
+FONTS = (CSP + '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">')
 
 # ------------------------------------------------------------------ write
