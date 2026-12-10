@@ -2063,6 +2063,7 @@ date,team,opp,ts,os,id
 2026-12-09,Georgetown,Rider,119,87,401909519
 2026-12-09,Marquette,New Hampshire,96,45,401909530
 2026-12-09,Xavier,Purdue Fort Wayne,95,55,401909548
+2026-12-09,Boston College,Northeastern,80,58,401909558
 2026-12-09,Pittsburgh,West Virginia,59,93,401909712
 2026-12-09,Baylor,Queens,85,60,401909755
 2026-12-09,Massachusetts,Western Michigan,77,74,401911044
@@ -2071,11 +2072,16 @@ date,team,opp,ts,os,id
 2026-12-09,George Washington,American,88,67,401911214
 2026-12-09,Siena,St. Bonaventure,92,90,401911266
 2026-12-09,Brown,Wheaton (MA),91,59,401911316
+2026-12-09,Nevada,Loyola Marymount,78,68,401911461
+2026-12-09,Saint Mary's,New Mexico St.,77,73,401917564
 2026-12-09,Abilene Christian,Hardin Simmons,85,61,401917971
 2026-12-09,East Carolina,Coastal Carolina,53,59,401918982
 2026-12-09,South Florida,Jacksonville,85,82,401918998
 2026-12-09,Tulane,Dillard,78,46,401919010
+2026-12-09,Fresno St.,Cal St. Northridge,89,75,401920300
 2026-12-09,Georgia Tech,The Citadel,71,62,401920312
+2026-12-09,Utah,Cal Baptist,77,80,401920346
+2026-12-09,Sacramento St.,Bethesda,116,55,401920351
 2026-12-09,Davidson,Campbell,80,70,401920745
 2026-12-09,Tennessee St.,Oakwood,114,60,401920767
 2026-12-09,New Haven,NJIT,60,63,401920872
@@ -2083,6 +2089,9 @@ date,team,opp,ts,os,id
 2026-12-09,UMKC,Eastern Illinois,82,69,401921013
 2026-12-09,Wofford,Georgia Southern,71,76,401921034
 2026-12-09,North Carolina A&T,James Madison,65,78,401921161
+2026-12-09,Duquesne,Robert Morris,66,43,401921688
+2026-12-09,BYU,Utah St.,82,95,401921743
+2026-12-09,Maryland,Michigan St.,66,76,401921886
 2026-12-09,Rutgers,Michigan,83,73,401921887
 2026-12-09,Florida Atlantic,Barry,88,61,401923265
 2026-12-09,Sacred Heart,UMass Lowell,62,63,401923326
@@ -2091,6 +2100,7 @@ date,team,opp,ts,os,id
 2026-12-09,Temple,Cheyney (PA),142,54,401925859
 2026-12-09,Norfolk St.,Apprentice School,92,47,401925900
 2026-12-09,Weber St.,Washington St.,76,75,401925951
+2026-12-09,Pepperdine,Prairie View A&M,75,68,401926120
 2026-12-09,SIU Edwardsville,North Dakota,72,62,401926148
 2026-12-09,Denver,Sam Houston St.,64,77,401926230
 2026-12-09,North Alabama,Tennessee Martin,67,83,401926736
@@ -2098,6 +2108,8 @@ date,team,opp,ts,os,id
 2026-12-09,Murray St.,Arkansas Pine Bluff,103,67,401927384
 2026-12-09,Louisiana Tech,Arkansas Baptist,81,63,401928470
 2026-12-09,Wright St.,Cornerstone,121,53,401928832
+2026-12-09,Gonzaga,Incarnate Word,88,55,401929188
 2026-12-09,Charleston,Voorhees,126,65,401931656
 2026-12-09,Grambling St.,Jarvis Christian,78,51,401932955
+2026-12-09,Oregon,Western Oregon,92,59,401937682
 2026-12-09,Cornell,Bryant & Stratton-Syracuse,99,82,401937694
