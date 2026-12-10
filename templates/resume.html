@@ -9,22 +9,22 @@
 /* Layout idea: a scoreboard. Team A | metric | Team B, read straight across each row. */
 /* Full Court look: cream, black and orange, Inter and Barlow Condensed (matches assets/fc.css) */
 :root{
-  --bg:#0E0F12; --panel:#16181D; --ink:#F4F5F7; --muted:#9BA2AE; --line:#2A2E36; --soft:#1C1F25; --board:#0B0C0E; --on-board:#F4F5F7;
-  --accent:#E23B3B; --accent-ink:#121212; --accent-text:#FF6B6B; --good:#58D08A; --bad:#EC6A6A;
+  --bg:#F4F1EA; --panel:#FFFFFF; --ink:#121212; --muted:#5C5C5C; --line:#E2DDD2; --soft:#F4F1EA; --board:#121212; --on-board:#F4F1EA;
+  --accent:#F26A1B; --accent-ink:#121212; --accent-text:#B5420A; --good:#1D4ED8; --bad:#B5420A;
   --display:'Barlow Condensed','Arial Narrow',sans-serif;
   --body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E0F12; --panel:#16181D; --ink:#F4F5F7; --muted:#9BA2AE; --line:#2A2E36; --soft:#1C1F25; --board:#0B0C0E; --on-board:#F4F5F7;
-    --accent:#E23B3B; --accent-text:#FF6B6B; --good:#58D08A; --bad:#EC6A6A; color-scheme:dark;
+    --bg:#0E0E0E; --panel:#191919; --ink:#F1EEE7; --muted:#A8A399; --line:#2C2B28; --soft:#24231F; --board:#000000; --on-board:#F1EEE7;
+    --accent-text:#FF8F4D; --good:#7EA6FF; --bad:#FF8F4D; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E0F12; --panel:#16181D; --ink:#F4F5F7; --muted:#9BA2AE; --line:#2A2E36; --soft:#1C1F25; --board:#0B0C0E; --on-board:#F4F5F7;
-  --accent:#E23B3B; --accent-text:#FF6B6B; --good:#58D08A; --bad:#EC6A6A; color-scheme:dark;
+  --bg:#0E0E0E; --panel:#191919; --ink:#F1EEE7; --muted:#A8A399; --line:#2C2B28; --soft:#24231F; --board:#000000; --on-board:#F1EEE7;
+  --accent-text:#FF8F4D; --good:#7EA6FF; --bad:#FF8F4D; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}

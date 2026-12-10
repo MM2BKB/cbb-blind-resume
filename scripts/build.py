@@ -86,13 +86,13 @@ def header(active):
 .fc-nav{{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}}
 .fc-nav a{{color:#F4F1EA;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-radius:8px;line-height:1}}
 .fc-nav a:hover{{background:#2A2A2A;color:#F4F1EA}}
-.fc-nav a[aria-current=page]{{background:#E23B3B;color:#121212;font-weight:700}}
-.fc-nav a:focus-visible,.fc-logo:focus-visible{{outline:3px solid #E23B3B;outline-offset:2px}}
+.fc-nav a[aria-current=page]{{background:#F26A1B;color:#121212;font-weight:700}}
+.fc-nav a:focus-visible,.fc-logo:focus-visible{{outline:3px solid #F26A1B;outline-offset:2px}}
 .fc-ss{{font-size:14px;color:#BDBDBD}} .fc-ss b{{color:#F4F1EA}}
 @media (max-width:640px){{.fc-top-in{{padding:10px 16px}}.fc-ss{{display:none}}.fc-nav a{{padding:11px 10px;font-size:14px}}.fc-logo span{{font-size:24px}}}}
 </style>
 <header class="fc-top"><div class="fc-top-in">
-<a class="fc-logo" href="index.html" aria-label="Full Court home"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#E23B3B" stroke-width="2.2" aria-hidden="true"><circle cx="17" cy="17" r="15"/><path d="M2 17h30M17 2v30M6.5 6.5c5 4 5 17 0 21M27.5 6.5c-5 4-5 17 0 21"/></svg><span>Full Court</span></a>
+<a class="fc-logo" href="index.html" aria-label="Full Court home"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#F26A1B" stroke-width="2.2" aria-hidden="true"><circle cx="17" cy="17" r="15"/><path d="M2 17h30M17 2v30M6.5 6.5c5 4 5 17 0 21M27.5 6.5c-5 4-5 17 0 21"/></svg><span>Full Court</span></a>
 <nav class="fc-nav" aria-label="Main">{links}</nav>
 <span class="fc-ss" id="fc-ss"></span>
 </div></header>
