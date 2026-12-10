@@ -1,0 +1,19 @@
+name: probe
+on:
+  push:
+    branches: [probe-espn]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball
+          show(){ echo "=== $1"; curl -s -m 30 -A "Mozilla/5.0" "$1" | head -c ${2:-2500}; echo; }
+          show "$B/teams?limit=3"
+          show "$B/teams/150/roster" 3500
+          show "$B/teams/150/statistics" 4000
+          show "$B/teams/150?enable=roster,stats" 1500
+          show "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/types/2/teams/150/statistics" 1500
+          show "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=3&season=2027" 3000
+          show "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/athletes/statistics" 1500
+          echo "=== sizes"; curl -s -m 30 -A "Mozilla/5.0" "$B/teams/150/statistics" | wc -c; curl -s -m 60 -A "Mozilla/5.0" "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=50&season=2027&page=1" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.keys());print(d.get('pagination'));print(json.dumps(d.get('categories',d.get('athletes',[{}]))[:1])[:1500])"
