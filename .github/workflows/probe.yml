@@ -7,13 +7,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          B=https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball
-          show(){ echo "=== $1"; curl -s -m 30 -A "Mozilla/5.0" "$1" | head -c ${2:-2500}; echo; }
-          show "$B/teams?limit=3"
-          show "$B/teams/150/roster" 3500
-          show "$B/teams/150/statistics" 4000
-          show "$B/teams/150?enable=roster,stats" 1500
-          show "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/types/2/teams/150/statistics" 1500
-          show "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=3&season=2027" 3000
-          show "https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/athletes/statistics" 1500
-          echo "=== sizes"; curl -s -m 30 -A "Mozilla/5.0" "$B/teams/150/statistics" | wc -c; curl -s -m 60 -A "Mozilla/5.0" "https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=50&season=2027&page=1" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.keys());print(d.get('pagination'));print(json.dumps(d.get('categories',d.get('athletes',[{}]))[:1])[:1500])"
+          cat > p.py <<'P'
+          import json,urllib.request
+          def g(u): return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=40).read())
+          W="https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/athletes/statistics"
+          d=g(W); print("AS keys",list(d.keys()))
+          for k,v in d.items():
+              if k not in("teamTotals","team","season","requestedSeason"): print(k, json.dumps(v)[:2500])
+          print("TT cats",[ (c["name"],[s["name"] for s in c["stats"]]) for c in d.get("teamTotals",[])])
+          r=g("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/roster")
+          a=r["athletes"][0]; print("ROSTER keys",list(r.keys()),"athlete keys",list(a.keys())); print({k:a.get(k) for k in ("jersey","position","experience","displayHeight","displayWeight","headshot","birthPlace","status")})
+          print("coach",json.dumps(r.get("coach"))[:400])
+          b=g("https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=1000&season=2027")
+          print("BY pag",b["pagination"]); x=b["athletes"][0]; print("BY keys",list(x.keys()), list(x["athlete"].keys())); print(json.dumps({k:x["athlete"].get(k) for k in ("teamId","teamName","teamShortName","position","teamUId")})); print(json.dumps(x["categories"])[:1500])
+          print("BY cats",[(c["name"],c["names"]) for c in b["categories"]])
+          P
+          python3 p.py
