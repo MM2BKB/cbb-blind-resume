@@ -58,6 +58,15 @@ tr.me td{background:var(--chip);font-weight:700}
 td a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .res{font-weight:700}.res.W{color:var(--good)}.res.L{color:var(--bad)}
 .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;overflow-x:auto}
+.roster table{min-width:860px}
+.roster th{padding:0;white-space:nowrap}
+.sortb{background:none;border:0;padding:10px 6px;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;width:100%;text-align:inherit;min-height:40px}
+.sortb:hover,.sortb.on{color:var(--ink)}
+th.n .sortb{text-align:right}
+.roster td{white-space:nowrap}
+.roster td.pn{font-weight:600}
+.roster td.pn small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.roster tbody tr:hover td{background:var(--chip)}
 .ab{font-size:11px;font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
 
 /* index */
@@ -86,6 +95,13 @@ td a{text-decoration:underline;text-decoration-color:var(--line);text-underline-
   .seedbox .v{font-size:48px}
   .idx-top h1{font-size:44px}
   .confs{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tile{padding:12px}
+  .tile b{font-size:24px}
+  .tile span{font-size:10px;letter-spacing:.04em}
+  .roster th:first-child,.roster td:first-child{display:none}
+  .roster th:nth-child(2),.roster td.pn{position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--line2)}
+  .roster table{min-width:760px}
 }
 </style>
 </head>
@@ -149,10 +165,54 @@ if (!T) {
 /* ---------------- one team */
 document.title = T.name + ' · Full Court';
 const left = X.UPCOMING.filter(g=>g.h===T||g.a===T);
-let logoSrc = '';
+let logoSrc = X.logoOf(T.name);
 ((X.D.today||{}).games||[]).forEach(g=>{ if (g.home===T.name && g.hlogo) logoSrc = g.hlogo; if (g.away===T.name && g.alogo) logoSrc = g.alogo; });
 if (!logoSrc && X.D.poll) (X.D.poll.ranks||[]).forEach(r=>{ if (r.team===T.name && r.logo) logoSrc = r.logo; });
 
+/* ---------------- roster and stats (rosters/<ESPN id>.json, written by the daily update) */
+let RO = null, roState = 'loading', sortKey = 'avgPoints', sortDir = -1;
+const fmt1 = v=>v==null?'—':(+v).toFixed(1), fpct = v=>v==null?'—':(+v).toFixed(1);
+function statsHtml(){
+  const played = X.PLAYED_BY[T.name]||[], n = played.length;
+  const pf = n?played.reduce((a,g)=>a+g.us,0)/n:null, pa = n?played.reduce((a,g)=>a+g.them,0)/n:null;
+  const s = (RO&&RO.team)||{};
+  const tiles = [
+    ['Points', fmt1(s.avgPoints!=null?s.avgPoints:pf), 'Per game'],
+    ['Allowed', fmt1(pa), 'Per game'],
+    ['Margin', pf==null?'—':((pf-pa>0?'+':'')+(pf-pa).toFixed(1)), 'Per game'],
+    ['FG%', fpct(s.fieldGoalPct), ''], ['3P%', fpct(s.threePointFieldGoalPct), s.avgThreePointFieldGoalsAttempted!=null?fmt1(s.avgThreePointFieldGoalsAttempted)+' 3PA a game':''],
+    ['FT%', fpct(s.freeThrowPct), ''],
+    ['Rebounds', fmt1(s.avgRebounds), s.avgOffensiveRebounds!=null?fmt1(s.avgOffensiveRebounds)+' offensive':''],
+    ['Assists', fmt1(s.avgAssists), s.assistTurnoverRatio!=null?(+s.assistTurnoverRatio).toFixed(2)+' per turnover':''],
+    ['Turnovers', fmt1(s.avgTurnovers), 'Per game'],
+    ['Steals', fmt1(s.avgSteals), ''], ['Blocks', fmt1(s.avgBlocks), ''],
+    ['Adj. offense', T.oe.toFixed(1), 'Torvik, per 100'], ['Adj. defense', T.de.toFixed(1), 'Torvik, per 100'], ['Tempo', T.tempo.toFixed(1), 'Possessions a game']
+  ];
+  return `<section aria-labelledby="sth" style="display:flex;flex-direction:column;gap:16px">
+    <div class="sechead"><h2 id="sth">Team stats</h2><span class="note">${RO?'Season averages from ESPN':roState==='loading'?'Loading…':'Shooting and box-score numbers arrive with the next daily update'}</span></div>
+    <div class="tiles">${tiles.map(x=>`<div class="tile"><span>${x[0]}</span><b>${esc(x[1])}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</div>`).join('')}</div></section>`;
+}
+const RCOLS = [['jersey','#','s'],['name','Player','s'],['pos','Pos','s'],['class','Class','c'],['ht','Ht','h'],['gamesPlayed','GP','n0'],['avgMinutes','Min','n'],
+  ['avgPoints','Pts','n'],['avgRebounds','Reb','n'],['avgAssists','Ast','n'],['fieldGoalPct','FG%','p'],['threePointFieldGoalPct','3P%','p'],['freeThrowPct','FT%','p'],
+  ['avgSteals','Stl','n'],['avgBlocks','Blk','n'],['avgTurnovers','TO','n']];
+const CLASS_ORDER = {FR:1,SO:2,JR:3,SR:4,GR:5};
+const inches = h=>{ const m = /(\d+)'\s*(\d+)/.exec(h||''); return m?+m[1]*12+ +m[2]:0; };
+function rosterHtml(){
+  if (!RO || !RO.players || !RO.players.length) return `<section style="display:flex;flex-direction:column;gap:16px"><div class="sechead"><h2>Roster</h2></div><div class="empty">${roState==='loading'?'Loading the roster…':'The roster arrives with the next daily update.'}</div></section>`;
+  const ci = {}; RO.cols.forEach((c,i)=>ci[c]=i);
+  const val = (p,k,typ)=>{ const v = p[ci[k]]; if (typ==='c') return CLASS_ORDER[v]||9; if (typ==='h') return inches(v); if (typ==='s') return k==='jersey'?(v===''?999:+v):String(v||'').toLowerCase(); return v==null?-1:v; };
+  const typ = (RCOLS.find(c=>c[0]===sortKey)||[])[2];
+  const rows = RO.players.slice().sort((a,b)=>{ const x = val(a,sortKey,typ), y = val(b,sortKey,typ); return (x<y?-1:x>y?1:0)*(typ==='s'||typ==='c'||typ==='h'?-sortDir:sortDir) || ((b[ci.avgPoints]||-1)-(a[ci.avgPoints]||-1)); });
+  const cell = (p,c)=>{ const v = p[ci[c[0]]];
+    if (c[0]==='name') return `<td class="pn">${esc(v)}${p[ci.wt]?`<small>${esc(p[ci.wt])} lbs</small>`:''}</td>`;
+    if (c[2]==='n'||c[2]==='n0'||c[2]==='p') return `<td class="n">${v==null?'—':c[2]==='n0'?Math.round(v):(+v).toFixed(1)}</td>`;
+    return `<td${c[0]==='jersey'?' class="n"':''}>${esc(v||'—')}</td>`; };
+  const head = RCOLS.map(c=>{ const on = c[0]===sortKey; const dirTxt = on ? ((c[2]==='s'||c[2]==='c'||c[2]==='h') ? (sortDir<0?'ascending':'descending') : (sortDir<0?'descending':'ascending')) : 'none';
+    return `<th class="${c[2]==='s'||c[2]==='c'||c[2]==='h'?'':'n'}" aria-sort="${dirTxt}"><button type="button" class="sortb${on?' on':''}" data-sort="${c[0]}">${c[1]}${on?(dirTxt==='descending'?' ▼':' ▲'):''}</button></th>`; }).join('');
+  return `<section aria-labelledby="roh" style="display:flex;flex-direction:column;gap:16px">
+    <div class="sechead"><h2 id="roh">Roster</h2><span class="note">${RO.players.length} players · per-game averages · tap a column to sort</span></div>
+    <div class="tablewrap roster"><table><thead><tr>${head}</tr></thead><tbody>${rows.map(p=>`<tr>${RCOLS.map(c=>cell(p,c)).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+}
 function render(){
   const base = X.project({}), pr = X.project(picks), me = pr.byName[T.name], b0 = base.byName[T.name];
   const played = X.PLAYED_BY[T.name] || [];
@@ -210,7 +270,7 @@ function render(){
   app.innerHTML = `<section class="hero"><div class="in">
       <div class="logo">${logoSrc?`<img src="${esc(logoSrc)}" alt="" onerror="this.replaceWith(document.createTextNode('${X.initials(T.name)}'))">`:X.initials(T.name)}</div>
       <div class="who">
-        <span class="kick">${esc(T.confName)}${ap?' · AP #'+ap:''}</span>
+        <span class="kick">${esc(T.confName)}${ap?' · AP #'+ap:''}${X.coachOf(T.name)?' · Coach '+esc(X.coachOf(T.name)):''}</span>
         <h1 class="disp">${esc(T.name)}</h1>
         <div class="pills"><span>${T.w}–${T.l} overall</span>${(()=>{let w=0,l=0;left.forEach(g=>{const p=picks[g.id];if(!p)return;const won=(p==='h')===(g.h===T);won?w++:l++;});return w+l?`<span style="border-color:var(--accent);color:#F4F1EA">${T.w+w}–${T.l+l} with your picks</span>`:'';})()}<span>${conf[0]}–${conf[1]} conference</span>
           <button type="button" class="follow" id="follow" aria-pressed="${myTeam}">${myTeam?'★ Your team':'☆ Make my team'}</button></div>
@@ -222,6 +282,8 @@ function render(){
         <div class="sechead"><h2 id="resh">Committee resume</h2><span class="note">${T.quad?'Quad records from the NCAA NET':''}</span></div>
         <div class="tiles">${tiles.map(x=>`<div class="tile"><span>${x[0]}</span><b>${esc(x[1])}</b>${x[2]?`<small>${x[2]}</small>`:''}</div>`).join('')}</div>
       </section>
+      ${statsHtml()}
+      ${rosterHtml()}
       <div class="cols">
         <section class="colmain" aria-labelledby="needh">
           <div class="sechead"><h2 id="needh">Games that move the needle</h2><a class="more" href="projections.html">All games →</a></div>
@@ -243,6 +305,9 @@ function render(){
   document.getElementById('follow').onclick = ()=>{ X.saveMyTeam(myTeam?null:T.name); render(); };
 }
 app.addEventListener('click', e=>{
+  const so = e.target.closest('[data-sort]');
+  if (so) { const k = so.dataset.sort; if (k===sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = -1; }
+    const y = window.scrollY; render(); window.scrollTo(0,y); const f = document.querySelector(`[data-sort="${k}"]`); if (f) f.focus({preventScroll:true}); return; }
   const b = e.target.closest('[data-g]'); if (!b) return;
   const id = b.dataset.g, s = b.dataset.s;
   if (picks[id]===s) delete picks[id]; else picks[id]=s;
@@ -250,6 +315,9 @@ app.addEventListener('click', e=>{
   const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
 });
 render();
+const rid = X.espnId(T.name);
+if (rid) fetch('rosters/'+rid+'.json').then(r=>r.ok?r.json():null).then(j=>{ RO = j; roState = j?'ok':'none'; const y = window.scrollY; render(); window.scrollTo(0,y); }).catch(()=>{ roState='none'; const y = window.scrollY; render(); window.scrollTo(0,y); });
+else { roState = 'none'; const y = window.scrollY; render(); window.scrollTo(0,y); }
 })();
 </script>
 </body>

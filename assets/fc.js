@@ -154,6 +154,10 @@ TEAMS.forEach(t=>PLAYED_BY[t.name]=[]);
 });
 Object.values(PLAYED_BY).forEach(l=>l.sort((x,y)=>x.date<y.date?1:-1));
 const teamUrl = (name)=>'team.html?t='+encodeURIComponent(name);
+const ESPN = D.espn||{};
+const logoOf = (name)=>(ESPN[name]||[])[1]||'';
+const coachOf = (name)=>(ESPN[name]||[])[2]||'';
+const espnId = (name)=>(ESPN[name]||[])[0]||'';
 
 /* ---------------- labels */
 const rankTag = (name)=>{ if (hasPoll) return AP[name]?'#'+AP[name]:''; const t=BY[name]; return t&&t.net&&t.net<=25?'#'+t.net:''; };
@@ -161,5 +165,5 @@ const record = (name)=>{ const t=BY[name]; return t?t.w+'–'+t.l:''; };
 const initials = (name)=>String(name).replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 
 window.FCX = {D, TEAMS, BY, AP, hasPoll, CONF, todayET, addDays, fmtTime, fmtDay, esc, winProb, margin, UPCOMING, project,
-  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
+  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, logoOf, coachOf, espnId, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
 })();

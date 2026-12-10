@@ -4,7 +4,7 @@ College basketball in one place, built on real data.
 
 - **Home** (`index.html`): today's scores ticker, the Game of the Night with Full Court's win odds, every game today, and the AP Top 25 (NET Top 25 if the poll can't load). When ESPN can be reached from the browser, scores refresh every minute.
 - **Projections** (`projections.html`): pick any game left on the schedule. Your picks change each team's resume, and the 76-team field (2027 format) is rebuilt on the spot. Picks are saved in the visitor's browser, and real results replace them once games are played.
-- **Teams** (`team.html`): every team by conference, searchable. `team.html?t=Kentucky` opens one team: its resume, projected seed, the seed it would get with a win or a loss in each game left, results so far, and conference standings.
+- **Teams** (`team.html`): every team by conference, searchable. `team.html?t=Kentucky` opens one team: its resume, team stats, roster with player stats, projected seed, the seed it would get with a win or a loss in each game left, results so far, and conference standings.
 - **Blind Resume** (`resume.html`): rank anonymous top-50 resumes three at a time to build your own Top 40.
 
 The site rebuilds itself four times a day:
@@ -26,6 +26,7 @@ The site rebuilds itself four times a day:
 | `data/schedule.json` | Today's and tomorrow's games with status, TV, venue and poll ranks. |
 | `data/future.json` | Every Division I game from tomorrow through Selection Sunday. |
 | `data/poll.json` | The latest AP Top 25. |
+| `data/rosters.json` | Every team's ESPN id, logo, coach, team stats and roster with per-player season stats (read once a day). The build splits it into `rosters/<id>.json`, one file per team. |
 | `data/unmatched.txt` | School names that could not be matched to a Torvik name. Add them to `ALIAS` in `scripts/update.py`. |
 | `data/meta.json` | When the last update ran and whether each download worked. |
 

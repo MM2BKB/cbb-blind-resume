@@ -36,6 +36,7 @@ meta = jload("meta.json", {})
 sched = jload("schedule.json", {"games": []})
 future = jload("future.json", {"games": []})
 poll = jload("poll.json", None)
+rosters = jload("rosters.json", {})
 net, netq = {}, {}
 if os.path.exists(d("net.csv")):
     with open(d("net.csv"), newline="") as f:
@@ -60,6 +61,8 @@ fc_data = {
     "future": future.get("games", []),
     "futureGenerated": future.get("generated", ""),
     "poll": poll,
+    # ESPN id, logo and coach per team; full rosters live in rosters/<id>.json
+    "espn": {n: [v.get("id", ""), v.get("logo", ""), v.get("coach", "")] for n, v in rosters.items()},
 }
 
 # ------------------------------------------------------------------ shared header
@@ -98,6 +101,10 @@ os.makedirs(os.path.join(OUT, "assets"))
 for f in os.listdir(p("assets")):
     shutil.copy(p("assets", f), os.path.join(OUT, "assets", f))
 open(os.path.join(OUT, "data.js"), "w").write("window.FC=" + js(fc_data) + ";\n")
+os.makedirs(os.path.join(OUT, "rosters"))
+for n, v in rosters.items():
+    if v.get("id"):
+        open(os.path.join(OUT, "rosters", v["id"] + ".json"), "w").write(js(v))
 
 def page(tpl, out, active):
     html = open(p("templates", tpl)).read()
@@ -116,4 +123,4 @@ html = html.replace("{{RAW}}", raw).replace("{{GAMES}}", "\n".join(lines)).repla
 open(os.path.join(OUT, "resume.html"), "w").write(html)
 
 print("Rank source:", src, len(net), "| teams:", len(teams), "| played:", len(game_rows),
-      "| today:", len(sched.get("games", [])), "| future:", len(future.get("games", [])), "| poll:", bool(poll))
+      "| today:", len(sched.get("games", [])), "| future:", len(future.get("games", [])), "| poll:", bool(poll), "| rosters:", len(rosters))
