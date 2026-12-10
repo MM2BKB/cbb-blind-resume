@@ -65,6 +65,7 @@ a.gc:hover{border-color:var(--ink);color:var(--ink)}
 .t25r .nm span{font-size:12px;color:var(--muted)}
 .t25r .rc{font-size:14px;font-weight:600;color:var(--ink2);text-align:right}
 .t25r .mv{display:block;font-size:11px;font-weight:700}
+.myrk{font-weight:700;color:var(--accent-text);font-size:14px;margin-left:2px}
 
 .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
 .mc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
@@ -132,6 +133,7 @@ a.gc:hover{border-color:var(--ink);color:var(--ink)}
         <h2 id="t25-h">Top 25</h2>
         <span class="note" id="t25-note"></span>
       </div>
+      <p class="hint" id="t25-mine" hidden>(#) is your rank from <a href="resume.html" style="color:var(--accent-text);font-weight:600">Blind Resume</a>.</p>
       <div id="t25"></div>
       <button type="button" class="linkbtn" id="t25-more">Show 11–25</button>
     </aside>
@@ -289,11 +291,15 @@ function renderTop25(){
     document.getElementById('t25-h').textContent = 'NET Top 25';
     if (!rows.length) rows = X.TEAMS.slice(0,25).map((t,i)=>({rank:i+1, name:t.name, conf:t.confName, rec:t.w+'–'+t.l}));
   }
+  let mine = null;
+  try { const m = JSON.parse(localStorage.getItem('fullcourt-blind-top40-v1')||'null'); if (m && Array.isArray(m.names) && m.names.length) mine = m.names; } catch(e) {}
+  const myRk = (nm)=>{ if (!mine) return ''; const i = mine.indexOf(nm); return `<span class="myrk" title="Your Blind Resume rank">(${i<0?'40+':i+1})</span>`; };
+  document.getElementById('t25-mine').hidden = !mine;
   const n = t25All ? rows.length : 10;
   el.innerHTML = rows.slice(0,n).map(r=>{
     let mv = '';
     if (r.prev!==undefined) { if (!r.prev) mv = '<span class="mv" style="color:var(--blue)">NEW</span>'; else if (r.prev>r.rank) mv = `<span class="mv" style="color:var(--blue)">▲ ${r.prev-r.rank}</span>`; else if (r.prev<r.rank) mv = `<span class="mv" style="color:var(--bad)">▼ ${r.rank-r.prev}</span>`; }
-    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b><a href="${X.teamUrl(r.name)}">${esc(r.name)}</a></b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
+    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b><a href="${X.teamUrl(r.name)}">${esc(r.name)}</a> ${myRk(r.name)}</b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
   }).join('');
   more.textContent = t25All ? 'Show top 10' : 'Show 11–25';
 }

@@ -209,6 +209,14 @@ const NETRK={{NET}};
 const NETQ={{NETQ}};   /* NCAA Quad 1-4 records by team, from the same NET table */
 const SRC='{{SRC}}';
 if(SRC==='NET')TEAMS.forEach(t=>{t.rk=NETRK[t.name]||(400+t.trk);});
+/* Starting order for My Top 40, before any picks: the AP Top 25 in poll order, then everyone else by NET.
+   Picks move teams from here: each team's rating starts a little higher the higher it sits in this order. */
+const APL={{POLL}};
+const CONS=(()=>{const by={};TEAMS.forEach(t=>by[t.name]=t);const ap=APL.map(n=>by[n]).filter(Boolean),inAp=new Set(ap);
+  return [...ap,...TEAMS.filter(t=>!inAp.has(t)).sort((a,b)=>a.rk-b.rk)];})();
+const CONSPOS={}; CONS.forEach((t,i)=>CONSPOS[t.id]=i);
+const APRK={}; CONS.forEach((t,i)=>{if(i<APL.length&&APL.includes(t.name))APRK[t.id]=i+1;});
+const SEEDELO=t=>{const p=CONSPOS[t.id]; return p===undefined||p>=60?0:(60-p)*4;};
 TEAMS.forEach(t=>{const q=NETQ[t.name]; t.quad=q&&q.every(x=>/^\d+-\d+$/.test(x))?q.map(x=>x.split('-').map(Number)):null;});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
@@ -367,7 +375,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({n:TEAMS.length,name
 const h2h=(a,b)=>(a.g||[]).filter(x=>x.o===b).map(x=>x.m);
 function rebuild(){
   eloT=[{},{},{},{}];playsT=[{},{},{},{}];seen=new Set();
-  for(let k=0;k<4;k++)TEAMS.forEach(t=>{eloT[k][t.id]=1500;playsT[k][t.id]=0;});
+  for(let k=0;k<4;k++)TEAMS.forEach(t=>{eloT[k][t.id]=1500+(k===0?SEEDELO(t):0);playsT[k][t.id]=0;});
   const upd=(k,w,l,sw,K)=>{const ew=eloT[k][w],el=eloT[k][l],exp=1/(1+Math.pow(10,(el-ew)/400));
     eloT[k][w]=ew+K*(sw-exp); eloT[k][l]=el+K*((1-sw)-(1-exp));};
   votes.forEach(v=>{
@@ -485,7 +493,7 @@ function renderCompare(){
   if(t25&&(t25.ladder.some(n=>!tmByName(n))||(t25.task&&t25.task.names.some(n=>!tmByName(n))))){t25=null;t25save();t25Msg='A team name in your saved list changed, so please import it again.';}
   if(t25&&t25.ladder){ if(!t25.task){t25.task=t25Next();t25save();} $('view-compare').innerHTML=t25TaskHtml(); return; }
   const k=cur.tier, T=cur.teams, n=votes.length, need=5, pool=tierPool(k), done=pool.filter(t=>playsT[k][t.id]>=NEED).length;
-  let h=`<div class="progress"><span>${n} group${n===1?'':'s'} ranked</span><div class="bar"><i style="width:${Math.min(100,n/need*100)}%"></i></div><span>${n>=need?'Top 40 unlocked':'Top 40 unlocks at '+need}</span></div>
+  let h=`<div class="progress"><span>${n} group${n===1?'':'s'} ranked</span><div class="bar"><i style="width:${pool.length?Math.round(done/pool.length*100):0}%"></i></div><span>Your Top 40 moves with every pick</span></div>
   <p class="pool">${cur.focus?`Re-checking teams with new results · ${focusQueue.length} more after this group`:focusJustDone?'Done re-checking your teams with new results. Back to regular groups.':`Comparing <b>all teams</b>, whatever their record · ${done} of ${pool.length} teams done`}</p>
   ${h2hBlock(T)}
   <div class="board tri">
@@ -500,24 +508,26 @@ function renderCompare(){
   <div class="tools"><button class="btn ghost" data-act="close">All three too close</button><button class="btn ghost" data-act="undo" ${(n||picks.length)?'':'disabled'}>${picks.length?'Clear my pick':'Undo last'}</button><button class="btn ghost" data-act="skip">Skip group</button><span class="hint">Keys: 1, 2, 3 pick Team A, B, C</span></div>`;
   $('view-compare').innerHTML=h;
 }
+const noPicks=()=>!votes.length&&!(typeof t25!=='undefined'&&t25&&t25.ladder)&&!boost.size;
 const rankedTeams=()=>{
   const hasL=typeof t25!=='undefined'&&t25&&t25.ladder;
-  const base=TEAMS.filter(t=>(playsT[0][t.id]>0||(hasL&&t.rk<=POOL_MAX))&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a))||a.rk-b.rk);
+  if(noPicks())return CONS.filter(t=>!drop.has(t.id));
+  const base=TEAMS.filter(t=>(playsT[0][t.id]>0||CONSPOS[t.id]<50||(hasL&&t.rk<=POOL_MAX))&&!drop.has(t.id)).sort((a,b)=>(eloT[0][b.id]+bonus(b))-(eloT[0][a.id]+bonus(a))||a.rk-b.rk);
   if(!hasL)return base;
   const inL=new Set(t25.ladder), head=t25.ladder.map(n=>TEAMS.find(t=>t.name===n)).filter(t=>t&&!drop.has(t.id));
   return [...head,...base.filter(t=>!inL.has(t.name))];
 };
 function renderRank(){
   const el=$('view-rank');
-  if(votes.length<5&&!(t25&&t25.ladder)){el.innerHTML=`<div class="empty">Rank ${5-votes.length} more group${5-votes.length===1?'':'s'} to see your Top 40.</div>`;return;}
-  const seenT=rankedTeams();
+  const seenT=rankedTeams(), start=noPicks();
   const list=seenT.slice(0,40);
-  let h=`<div class="tools" style="margin:0 0 12px"><span class="hint">${votes.length} groups ranked · ${seenT.length} teams seen</span></div>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>WAB</th><th>${SRC}</th><th></th></tr></thead><tbody>`;
+  let h=start?`<div class="banner" style="margin:0 0 14px"><b>Starting order.</b> Before you rank anything, your Top 40 is the ${APL.length?'AP Top 25, then the NCAA '+SRC+' for spots 26 to 40':SRC+' order'}. Rank groups on the Compare tab and your picks move teams up and down from here.</div>`
+    :`<div class="tools" style="margin:0 0 12px"><span class="hint">${votes.length} group${votes.length===1?'':'s'} ranked · started from the ${APL.length?'AP poll and '+SRC:SRC} · your rank also shows in parentheses in the Top 25 on the home page</span></div>`;
+  h+=`<div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>Conf</th><th>Record</th><th>WAB</th><th>AP</th><th>${SRC}</th><th></th></tr></thead><tbody>`;
   list.forEach((t,i)=>{
-    h+=`<tr><td class="rk">${i+1}</td><td><b>${t.name}</b></td><td>${t.conf}</td><td class="n">${rec([t.w,t.l])}</td><td class="n">${sg(t.wab)}</td><td class="n">${t.rk}</td><td><button class="mini ${boost.has(t.id)?'on':''}" data-act="boost" data-id="${t.id}">${boost.has(t.id)?'★ Boosted':'☆ Boost'}</button> <button class="mini" data-act="drop" data-id="${t.id}">Remove</button></td></tr>`;
+    h+=`<tr><td class="rk">${i+1}</td><td><b>${t.name}</b></td><td>${t.conf}</td><td class="n">${rec([t.w,t.l])}</td><td class="n">${sg(t.wab)}</td><td class="n">${APRK[t.id]||'—'}</td><td class="n">${t.rk}</td><td><button class="mini ${boost.has(t.id)?'on':''}" data-act="boost" data-id="${t.id}">${boost.has(t.id)?'★ Boosted':'☆ Boost'}</button> <button class="mini" data-act="drop" data-id="${t.id}">Remove</button></td></tr>`;
   });
-  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. Spots after that start in ${SRC} order and move as teams beat the bottom of your list or you rank groups on the Compare tab.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Order comes from an Elo score built from your picks, plus a small bonus for boosted teams.</p>`;
+  h+=`</tbody></table></div>${t25&&t25.ladder?`<p class="hint" style="margin-top:10px">Your list from Start From My List holds spots 1 to ${Math.min(40,t25.ladder.length)} in your order. Spots after that start in ${SRC} order and move as teams beat the bottom of your list or you rank groups on the Compare tab.</p>`:''}<p class="hint" style="margin-top:10px">Every team is ranked against every other, so a team with a loss can rank above an undefeated one. Each team starts from its place in the AP poll and NET, and an Elo score built from your picks moves it from there, plus a small bonus for boosted teams.</p>`;
   const gone=[...drop].map(i=>TEAMS[i]);
   if(gone.length)h+=`<div class="card" style="margin-top:14px"><h2>Not considered (${gone.length})</h2><p>${gone.map(t=>`${t.name} <button class="mini" data-act="restore" data-id="${t.id}">Restore</button>`).join(' &nbsp; ')}</p></div>`;
   el.innerHTML=h;
@@ -567,6 +577,15 @@ function render(){
   if(tab==='about')renderAbout();
   if(tab==='t25')renderT25();
   renderUpdates();
+  saveMine();
+}
+/* the home page shows your rank next to each Top 25 team, in parentheses */
+const MINEKEY='fullcourt-blind-top40-v1';
+function saveMine(){
+  try{
+    if(noPicks()&&!drop.size){localStorage.removeItem(MINEKEY);return;}
+    localStorage.setItem(MINEKEY,JSON.stringify({names:rankedTeams().slice(0,40).map(t=>t.name),groups:votes.length,at:Date.now()}));
+  }catch(e){}
 }
 
 /* New results for the user's Top 40 since they last closed the panel (or improved) */

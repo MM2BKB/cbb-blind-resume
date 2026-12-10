@@ -110,6 +110,8 @@ for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.
 # Blind Resume keeps its own inlined data
 html = page("resume.html", "resume.html", "resume.html")
 html = html.replace("{{NET}}", js(net if src == "NET" else {})).replace("{{NETQ}}", js(netq if src == "NET" else {})).replace("{{SRC}}", src)
+ap_names = [r["team"] for r in (poll or {}).get("ranks", []) if r.get("ok", True)]
+html = html.replace("{{POLL}}", js(ap_names))
 html = html.replace("{{RAW}}", raw).replace("{{GAMES}}", "\n".join(lines)).replace("{{SCHEDULE}}", js(sched))
 open(os.path.join(OUT, "resume.html"), "w").write(html)
 
