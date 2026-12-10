@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10 13:30 UTC",
+ "updated": "2026-12-10 13:36 UTC",
  "torvik_ok": false,
  "games": 2115,
  "espn_errors": 0,
@@ -43,5 +43,6 @@
   "20261207"
  ],
  "net_ok": true,
- "future_day": "2026-12-10"
+ "future_day": "2026-12-10",
+ "rosters_day": "2026-12-10"
 }
