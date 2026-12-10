@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Daily data update for the CBB Blind Resume site.
+"""Data update for the Full Court site.
 
 1. Ratings: downloads Bart Torvik's team table (best effort; if the download fails, last data is kept).
-2. Scores: reads ESPN's public scoreboard for every day since the season opened and saves final scores.
-Results are written to data/teams.csv, data/games.csv and data/meta.json.
+2. NET: the NCAA NET rankings and quad records.
+3. Scores: reads ESPN's public scoreboard for every day since the season opened and saves final scores.
+4. Today and tomorrow: every game with status, TV, venue and poll ranks (data/schedule.json).
+5. The rest of the season through Selection Sunday, read once a day (data/future.json).
+6. The AP Top 25 from ESPN (data/poll.json).
 """
 import csv, datetime as dt, json, os, re, sys, urllib.request
 
@@ -336,10 +339,116 @@ def parse_schedule(payload, mapper, day):
                 scores.append(int(float(c.get("score"))))
             except (TypeError, ValueError):
                 scores.append(None)
-        out.append({"date": day, "start": ev.get("date") or comp.get("date") or "", "home": names[0][0], "away": names[1][0],
-                    "neutral": bool(comp.get("neutralSite")), "state": state, "hs": scores[0], "as": scores[1],
-                    "detail": st.get("shortDetail") or "", "id": str(ev.get("id"))})
+        g = {"date": day, "start": ev.get("date") or comp.get("date") or "", "home": names[0][0], "away": names[1][0],
+             "neutral": bool(comp.get("neutralSite")), "state": state, "hs": scores[0], "as": scores[1],
+             "detail": st.get("shortDetail") or "", "id": str(ev.get("id"))}
+        g.update(_extras(comp, cs))
+        out.append(g)
     return out
+
+def _extras(comp, cs):
+    """TV network, venue, poll rank, record and logo for one game. Every field is optional."""
+    x = {}
+    try:
+        tv = []
+        for b in comp.get("broadcasts") or []:
+            tv += [n for n in (b.get("names") or []) if n and n not in tv]
+        if not tv:
+            for b in comp.get("geoBroadcasts") or []:
+                n = ((b.get("media") or {}).get("shortName") or "").strip()
+                if n and n not in tv:
+                    tv.append(n)
+        if tv:
+            x["tv"] = " / ".join(tv[:2])
+        v = comp.get("venue") or {}
+        if v.get("fullName"):
+            x["venue"] = v["fullName"]
+        a = v.get("address") or {}
+        if a.get("city"):
+            x["city"] = a["city"] + (", " + a["state"] if a.get("state") else "")
+    except Exception:
+        pass
+    for side, c in zip(("h", "a"), cs):
+        try:
+            r = int((c.get("curatedRank") or {}).get("current") or 99)
+            if 1 <= r <= 25:
+                x[side + "r"] = r
+        except (TypeError, ValueError):
+            pass
+        try:
+            recs = c.get("records") or []
+            tot = next((r for r in recs if (r.get("type") or r.get("name") or "").lower() in ("total", "overall")), recs[0] if recs else None)
+            if tot and tot.get("summary"):
+                x[side + "rec"] = tot["summary"]
+        except Exception:
+            pass
+        t = c.get("team") or {}
+        if t.get("logo"):
+            x[side + "logo"] = t["logo"]
+        if t.get("abbreviation"):
+            x[side + "ab"] = t["abbreviation"]
+    return x
+
+# ---------------------------------------------------------------- rest-of-season schedule and AP poll
+FUTURE_JSON = os.path.join(DATA, "future.json")
+POLL_JSON = os.path.join(DATA, "poll.json")
+SELECTION_SUNDAY = dt.date(2027, 3, 14)
+RANKINGS_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings"
+
+def fetch_future(mapper, today):
+    """Every game between two ratings-list teams from tomorrow through Selection Sunday, or None."""
+    games, errors, d = [], 0, today + dt.timedelta(days=1)
+    while d <= SELECTION_SUNDAY:
+        try:
+            payload = json.loads(http_get(ESPN_URL.format(d=d.strftime("%Y%m%d"))))
+            for ev in payload.get("events", []):
+                comp = (ev.get("competitions") or [{}])[0]
+                cs = comp.get("competitors") or []
+                if len(cs) != 2:
+                    continue
+                st = (comp.get("status") or ev.get("status") or {}).get("type", {})
+                if st.get("completed") or (st.get("name") or "").upper() in ("STATUS_CANCELED", "STATUS_POSTPONED"):
+                    continue
+                cs = sorted(cs, key=lambda c: 0 if c.get("homeAway") == "home" else 1)
+                names = [mapper((c.get("team") or {}).get("location") or (c.get("team") or {}).get("displayName") or "") for c in cs]
+                if not all(ok for _, ok in names):
+                    continue   # pick'em games are D-I against D-I only
+                games.append([d.isoformat(), names[0][0], names[1][0], 1 if comp.get("neutralSite") else 0, str(ev.get("id")),
+                              ev.get("date") or "", _extras(comp, cs).get("tv", "")])
+        except Exception as e:
+            errors += 1
+            log("Future schedule fetch failed for", d, ":", e)
+            if errors > 8:
+                return None
+        d += dt.timedelta(days=1)
+    return games
+
+def fetch_poll(mapper):
+    """The latest AP Top 25 from ESPN, as {name, week, ranks:[{rank, team, rec, prev}]}, or None."""
+    try:
+        payload = json.loads(http_get(RANKINGS_URL))
+    except Exception as e:
+        log("Poll fetch failed:", e)
+        return None
+    polls = payload.get("rankings") or []
+    poll = next((p for p in polls if "ap" in ((p.get("shortName") or "") + " " + (p.get("name") or "")).lower().split()), polls[0] if polls else None)
+    if not poll:
+        return None
+    out = []
+    for r in poll.get("ranks") or []:
+        t = r.get("team") or {}
+        name, ok = mapper(t.get("location") or t.get("nickname") or t.get("name") or "")
+        try:
+            rank = int(r.get("current"))
+        except (TypeError, ValueError):
+            continue
+        out.append({"rank": rank, "team": name, "ok": ok, "rec": r.get("recordSummary") or "",
+                    "prev": r.get("previous") or 0, "logo": t.get("logo") or ""})
+    if len(out) < 20:
+        return None
+    occ = poll.get("occurrence") or {}
+    return {"name": poll.get("shortName") or poll.get("name") or "AP Poll", "week": occ.get("displayValue") or "",
+            "ranks": sorted(out, key=lambda x: x["rank"])[:25]}
 
 def fetch_schedule(mapper, today):
     games = []
@@ -406,6 +515,18 @@ def main():
         with open(SCHEDULE_JSON, "w") as f:
             json.dump({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "games": sched}, f)
         log("Schedule saved:", len(sched), "games on", today.isoformat(), "and the next day")
+    poll = fetch_poll(mapper)
+    if poll:
+        json.dump(poll, open(POLL_JSON, "w"))
+        log("AP poll saved:", poll["name"], poll["week"])
+    # the rest of the season changes slowly, so it is read once a day
+    if meta.get("future_day") != today.isoformat() or not os.path.exists(FUTURE_JSON):
+        fut = fetch_future(mapper, today)
+        if fut is not None:
+            json.dump({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "games": fut},
+                      open(FUTURE_JSON, "w"), separators=(",", ":"))
+            meta["future_day"] = today.isoformat()
+            log("Future schedule saved:", len(fut), "games through", SELECTION_SUNDAY.isoformat())
     rows = sorted(games.values(), key=lambda g: (g[0], g[5]))
     if not got_any:
         rows = undated + rows      # keep the starter data until real results arrive

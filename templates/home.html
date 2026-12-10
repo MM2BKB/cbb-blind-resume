@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Court · College Basketball</title>
+<meta name="description" content="Today's college basketball games, the Top 25, a projected NCAA tournament field you can change with your own picks, and Blind Resume.">
+{{FONTS}}
+<link rel="stylesheet" href="assets/fc.css">
+<style>
+.ticker{background:#1C1C1C;color:#F4F1EA;border-top:1px solid #333;overflow-x:auto;scrollbar-width:thin}
+.ticker .in{max-width:1280px;margin:0 auto;padding:0 32px;display:flex}
+.tk{flex:0 0 184px;padding:11px 16px;border-right:1px solid #333;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#F4F1EA}
+.tk:first-child{border-left:1px solid #333}
+.tk .st{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#BDBDBD}
+.tk .st.live{color:#FF8F4D}
+.tk .ln{display:flex;justify-content:space-between;gap:8px}
+.tk .ln span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .ln .num{font-size:16px}
+.tk .ln.w{font-weight:700}
+.tk .ln.lo{color:#A8A8A8}
+.tk-empty{padding:12px 0;font-size:13px;color:#BDBDBD}
+
+.feat{background:#121212;color:#F4F1EA;border-radius:20px;padding:40px;display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.feat .l{flex:1 1 380px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.feat .badge{align-self:flex-start}
+.feat h1{margin:0;font-size:72px}
+.feat p{margin:0;font-size:18px;line-height:1.5;color:#D6D6D6;max-width:540px}
+.feat .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.mu{flex:1 1 420px;min-width:0;background:#1F1F1F;border:1px solid #333;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.mu .top{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#BDBDBD;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.mu .teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;text-align:center}
+.mu .tm{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.mu .nm{font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;line-height:1.05;overflow-wrap:break-word;max-width:100%}
+.mu .sub{font-size:13px;color:#BDBDBD}
+.mu .vs{font-family:var(--display);font-weight:800;font-size:40px;color:var(--accent)}
+.mu .score{font-family:var(--display);font-weight:800;font-size:44px;line-height:1}
+.odds{display:flex;flex-direction:column;gap:8px}
+.odds .lab{display:flex;justify-content:space-between;font-size:13px;color:#D6D6D6;font-weight:600}
+.odds .bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#333}
+.odds .bar i{display:block;height:100%}
+.mu .foot{border-top:1px solid #333;padding-top:16px;font-size:14px;color:#D6D6D6;text-align:center}
+
+.split{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.today{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+a.gc:hover{border-color:var(--ink);color:var(--ink)}
+.gc .hd{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.gc .hd .tv{color:var(--muted);text-align:right}
+.gc .ln{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.gc .ln .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc .ln .nm small{font-size:12px;font-weight:700;color:var(--accent-text);margin-right:6px}
+.gc .ln .num{font-size:26px}
+.gc .ln.lo{color:var(--muted)}
+.gc .pr{font-size:12px;color:var(--muted)}
+.s-live{color:var(--accent-text)} .s-final{color:var(--ink2)} .s-pre{color:var(--blue)}
+
+.top25{flex:1 1 340px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.top25 .sechead h2{font-size:32px}
+.t25r{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line2)}
+.t25r .rk{font-size:24px}
+.t25r .nm{display:flex;flex-direction:column;min-width:0}
+.t25r .nm b{font-weight:600;font-size:15px}
+.t25r .nm span{font-size:12px;color:var(--muted)}
+.t25r .rc{font-size:14px;font-weight:600;color:var(--ink2);text-align:right}
+.t25r .mv{display:block;font-size:11px;font-weight:700}
+
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mc .kick{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.mc h2{margin:0;font-family:var(--display);font-weight:800;font-size:40px;text-transform:uppercase;line-height:.95}
+.mc p{margin:0;color:var(--ink2);line-height:1.5}
+.mc .cta{align-self:flex-start;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 20px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.mc .cta:hover{color:var(--bg);opacity:.9}
+.ones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ones div{background:var(--chip);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.ones b{font-weight:700;font-size:15px}
+.ones span{font-size:12px;color:var(--muted)}
+.bub{font-size:14px;color:var(--ink2);line-height:1.5}
+.bub b{color:var(--ink)}
+.mock{display:grid;grid-template-columns:92px repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.mock div{padding:8px 10px;border-top:1px solid var(--line2);text-align:center;font-variant-numeric:tabular-nums}
+.mock .h{background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:18px;border-top:0}
+.mock .k{text-align:left;color:var(--muted);font-size:12px}
+
+@media (max-width:640px){
+  .ticker .in{padding:0 16px}
+  .feat{padding:24px;gap:28px;border-radius:16px}
+  .feat h1{font-size:48px}
+  .feat p{font-size:16px}
+  .mu{padding:20px}
+  .mu .nm{font-size:19px;text-transform:none;font-weight:800}
+  .odds .lab span:nth-child(2){display:none}
+  .logo{width:64px;height:64px;font-size:22px}
+  .mc{padding:22px}
+  .mc h2{font-size:34px}
+  .more{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+{{HEADER}}
+<div class="ticker" aria-label="Today's scores"><div class="in" id="ticker"></div></div>
+
+<main class="wrap">
+  <section class="feat" aria-labelledby="feat-h" id="feat">
+    <div class="l">
+      <span class="badge" id="feat-badge">Game of the Night</span>
+      <h1 id="feat-h" class="disp">Your hoops, every game, one page.</h1>
+      <p id="feat-copy">Today's games, the Top 25, and a projected tournament field you can change with your own picks.</p>
+      <div class="acts">
+        <a class="btn btn-light" id="feat-pick" href="projections.html">Pick this game</a>
+        <a class="btn btn-outline" id="feat-sched" href="projections.html">Full schedule</a>
+      </div>
+    </div>
+    <div class="mu" id="mu" aria-live="polite"></div>
+  </section>
+
+  <div class="split">
+    <section class="today" aria-labelledby="today-h">
+      <div class="sechead">
+        <h2 id="today-h">Today's games</h2>
+        <span class="note" id="today-note"></span>
+      </div>
+      <div class="grid" id="games"></div>
+      <button type="button" class="linkbtn" id="games-more" hidden></button>
+    </section>
+
+    <aside class="top25" aria-labelledby="t25-h">
+      <div class="sechead">
+        <h2 id="t25-h">Top 25</h2>
+        <span class="note" id="t25-note"></span>
+      </div>
+      <div id="t25"></div>
+      <button type="button" class="linkbtn" id="t25-more">Show 11–25</button>
+    </aside>
+  </div>
+
+  <section class="more" aria-label="More from Full Court">
+    <article class="mc">
+      <span class="kick">Projections</span>
+      <h2>Pick the season. Build the field.</h2>
+      <p>Pick any game left on the schedule. Your picks change every team's resume, and the 76-team field is rebuilt from it on the spot. Real results replace picks as games are played.</p>
+      <div class="ones" id="ones"></div>
+      <div class="bub" id="bub"></div>
+      <a class="cta" href="projections.html">Make your picks</a>
+    </article>
+    <article class="mc">
+      <span class="kick">Blind Resume</span>
+      <h2>No names. Just resumes.</h2>
+      <p>Three anonymous top-50 resumes at a time: record, quad wins, best win, worst loss and efficiency. Rank them, and your picks become your own Top 40.</p>
+      <div class="mock" aria-hidden="true">
+        <div class="h k" style="color:var(--bg)"></div><div class="h">A</div><div class="h">B</div><div class="h">C</div>
+        <div class="k">Record</div><div id="mk1">—</div><div id="mk2">—</div><div id="mk3">—</div>
+        <div class="k">Quad 1</div><div id="mq1">—</div><div id="mq2">—</div><div id="mq3">—</div>
+        <div class="k">WAB</div><div id="mw1">—</div><div id="mw2">—</div><div id="mw3">—</div>
+      </div>
+      <a class="cta" href="resume.html">Rank resumes</a>
+    </article>
+  </section>
+</main>
+
+<footer class="fc-foot"><div class="in">
+  <span class="brand">Full Court</span>
+  <span>Ratings: <a href="https://barttorvik.com">barttorvik.com</a> · Scores, schedule and AP poll: ESPN · NET: NCAA · Updated {{UPDATED}}</span>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="assets/fc.js"></script>
+<script>
+(function(){
+const X = window.FCX, {BY, esc, fmtTime, todayET, addDays, rankTag, record, initials, winProb} = X;
+const today = todayET();
+let all = ((X.D.today||{}).games||[]).slice();
+let day = today, list = all.filter(g=>g.date===today);
+if (!list.length) { const tm = addDays(today,1); const l2 = all.filter(g=>g.date===tm); if (l2.length) { day = tm; list = l2; } }
+const isToday = day===today;
+let live = false, showAll = false, t25All = false;
+
+/* importance of a game: how good both teams are, and how close it should be */
+const q = (g)=>{ const h=BY[g.home], a=BY[g.away]; if(!h||!a) return -99; return Math.min(h.em,a.em) + 0.35*Math.max(h.em,a.em) + (g.hr?3:0) + (g.ar?3:0); };
+const order = {in:0, pre:1, post:2};
+function sortGames(){ list.sort((x,y)=>(order[x.state]??1)-(order[y.state]??1) || (x.state==='pre'?(x.start<y.start?-1:x.start>y.start?1:0):0) || q(y)-q(x)); }
+
+const rk = (g,side)=>{ const r = g[side+'r']; if (r) return '#'+r; return rankTag(side==='h'?g.home:g.away); };
+const rec = (g,side)=>g[side+'rec'] || record(side==='h'?g.home:g.away);
+const begun = (g)=>g.state==='pre' && g.start && new Date(g.start.length===17?g.start.replace('Z',':00Z'):g.start) < new Date();
+function status(g){
+  if (begun(g)) return {txt:'Tipped '+fmtTime(g.start)+' ET', cls:'s-final'};
+  if (g.state==='in') return {txt:g.detail||'Live', cls:'s-live', live:true};
+  if (g.state==='post') return {txt:(g.detail||'Final').replace(/^Final.*$/i, m=>m.replace(/\s*-\s*/,' · ')), cls:'s-final'};
+  const t = fmtTime(g.start); return {txt:t?t+' ET':(g.detail||'TBD'), cls:'s-pre'};
+}
+const won = (g,side)=>g.state==='post' && g.hs!=null && g.as!=null && (side==='h'?g.hs>g.as:g.as>g.hs);
+const lost = (g,side)=>g.state==='post' && g.hs!=null && g.as!=null && (side==='h'?g.hs<g.as:g.as<g.hs);
+const sc = (g,side)=>g.state==='pre'||g[side+'s']==null?'':g[side+'s'];
+
+function renderTicker(){
+  const el = document.getElementById('ticker');
+  if (!list.length) { el.innerHTML = '<span class="tk-empty">No Division I games scheduled today.</span>'; return; }
+  const items = list.slice().sort((x,y)=>(order[x.state]??1)-(order[y.state]??1) || q(y)-q(x)).slice(0,30);
+  el.innerHTML = items.map(g=>{ const s=status(g);
+    const ln = (side)=>{ const nm = side==='h'?g.home:g.away, r=rk(g,side);
+      return `<span class="ln ${won(g,side)?'w':''} ${lost(g,side)?'lo':''}"><span>${r?'<small style="color:#FF8F4D;font-weight:700">'+r.slice(1)+'</small> ':''}${esc(g[side+'ab']||nm)}</span><span class="num">${sc(g,side)}</span></span>`; };
+    return `<a class="tk" href="projections.html#d=${g.date}" title="${esc(g.away)} at ${esc(g.home)}"><span class="st ${s.live?'live':''}">${esc(s.txt)}</span>${ln('a')}${ln('h')}</a>`;
+  }).join('');
+}
+
+function logo(g,side){
+  const nm = side==='h'?g.home:g.away, src = g[side+'logo'];
+  return `<div class="logo">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${initials(nm)}'))">`:initials(nm)}</div>`;
+}
+function renderFeatured(){
+  const mu = document.getElementById('mu');
+  const pool = list.filter(g=>BY[g.home]&&BY[g.away]);
+  const open = pool.filter(g=>g.state!=='post' && !begun(g));
+  const g = (open.length?open:pool).slice().sort((x,y)=>q(y)-q(x))[0];
+  const badge = document.getElementById('feat-badge');
+  if (!g) {
+    badge.textContent = 'Full Court';
+    mu.innerHTML = `<div class="top"><span>No games today</span></div><p style="margin:0;color:#D6D6D6">Nothing on the Division I schedule today. The rest of the season is waiting on the Projections page.</p>`;
+    document.getElementById('feat-pick').textContent = 'Make your picks';
+    return;
+  }
+  const H = BY[g.home], A = BY[g.away];
+  badge.textContent = (isToday ? 'Game of the Night' : "Tomorrow's top game");
+  const pH = winProb(H,A,g.neutral), fav = pH>=.5?H:A, pf = Math.round(Math.max(pH,1-pH)*100);
+  const s = status(g);
+  const rA = rk(g,'a'), rH = rk(g,'h');
+  const where = g.neutral ? 'vs.' : 'at';
+  const when = g.state==='pre' ? `tips at ${fmtTime(g.start)} ET${g.tv?' on '+esc(g.tv):''}` : g.state==='in' ? `is live now${g.tv?' on '+esc(g.tv):''}` : 'is final';
+  let copy = `${rA?rA+' ':''}${esc(g.away)} ${where} ${rH?rH+' ':''}${esc(g.home)} ${when}.`;
+  if (g.state!=='post') copy += ` Full Court makes ${esc(fav.name)} a ${pf}% favorite.`;
+  else copy += ` ${esc(g.hs>g.as?g.home:g.away)} won ${Math.max(g.hs,g.as)}–${Math.min(g.hs,g.as)}.`;
+  document.getElementById('feat-copy').innerHTML = copy;
+  document.getElementById('feat-h').textContent = isToday ? 'Your hoops, every game, one page.' : 'Your hoops, every game, one page.';
+  const pick = document.getElementById('feat-pick');
+  if (g.state==='pre') { pick.href = 'projections.html#d='+g.date+'&g='+g.id; pick.textContent='Pick this game'; }
+  else { pick.href = 'projections.html'; pick.textContent = 'Make your picks'; }
+  document.getElementById('feat-sched').href = 'projections.html#d='+g.date;
+  const mid = g.state==='pre' ? `<span class="vs">VS</span>` : `<span class="vs" style="font-size:22px">${g.state==='in'?'LIVE':'FINAL'}</span>`;
+  const team = (side)=>{ const nm = side==='h'?g.home:g.away; const r = rk(g,side);
+    return `<div class="tm">${logo(g,side)}<span class="nm">${esc(nm)}</span>${g.state!=='pre'?`<span class="score num">${sc(g,side)}</span>`:''}<span class="sub">${r?r+' · ':''}${esc(rec(g,side))}</span></div>`; };
+  const awayP = Math.round((1-pH)*100), homeP = 100-awayP;
+  const conf = H.conf===A.conf ? esc(H.confName)+' matchup' : (g.neutral?'Neutral site':'Non-conference');
+  const place = [g.venue, g.city].filter(Boolean).map(esc).join(', ');
+  mu.innerHTML = `<div class="top"><span class="${s.live?'':''}">${esc(s.txt)}</span><span>${esc(g.tv||'')}</span></div>
+    <div class="teams">${team('a')}${mid}${team('h')}</div>
+    ${g.state!=='post'?`<div class="odds"><div class="lab"><span>${esc(g.away)} ${awayP}%</span><span>Full Court odds</span><span>${homeP}% ${esc(g.home)}</span></div>
+      <div class="bar" role="img" aria-label="Win chance: ${esc(g.away)} ${awayP} percent, ${esc(g.home)} ${homeP} percent"><i style="width:${awayP}%;background:#BDBDBD"></i><i style="width:${homeP}%;background:var(--accent)"></i></div></div>`:''}
+    <div class="foot">${place?place+' · ':''}${conf}</div>`;
+}
+
+function card(g){
+  const s = status(g);
+  const ln = (side)=>{ const nm = side==='h'?g.home:g.away, r = rk(g,side);
+    return `<div class="ln ${lost(g,side)?'lo':''}"><span class="nm">${r?'<small>'+r+'</small>':''}${esc(nm)}</span><span class="num">${g.state==='pre'?'—':sc(g,side)}</span></div>`; };
+  let pr = '';
+  if (g.state==='pre' && !begun(g) && BY[g.home] && BY[g.away]) { const p = winProb(BY[g.home],BY[g.away],g.neutral); const f = p>=.5?g.home:g.away; pr = `<span class="pr">${esc(f)} ${X.pct(Math.max(p,1-p))}% · tap to pick</span>`; }
+  const inner = `<div class="hd"><span class="${s.cls}">${esc(s.txt)}</span><span class="tv">${esc(g.tv||'')}</span></div>${ln('a')}${ln('h')}${pr}`;
+  return g.state==='pre' && !begun(g) ? `<a class="gc" href="projections.html#d=${g.date}&g=${g.id}" aria-label="${esc(g.away)} at ${esc(g.home)}, ${esc(s.txt)}. Open in Projections to pick it.">${inner}</a>` : `<div class="gc">${inner}</div>`;
+}
+function renderGames(){
+  document.getElementById('today-h').textContent = isToday ? "Today's games" : "Tomorrow's games";
+  const el = document.getElementById('games'), more = document.getElementById('games-more');
+  if (!list.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1">No Division I games today or tomorrow. <a href="projections.html" style="color:var(--accent-text);font-weight:600">See the schedule ahead →</a></div>'; more.hidden = true; return; }
+  sortGames();
+  const n = showAll ? list.length : Math.min(12, list.length);
+  el.innerHTML = list.slice(0,n).map(card).join('');
+  more.hidden = list.length<=12;
+  more.textContent = showAll ? 'Show fewer' : `Show all ${list.length} games`;
+  const gen = (X.D.today||{}).generated;
+  document.getElementById('today-note').textContent = live ? 'Live scores from ESPN' : (gen ? 'Scores as of '+new Date(gen).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'})+' ET' : '');
+}
+document.getElementById('games-more').onclick = ()=>{ showAll=!showAll; renderGames(); };
+
+function renderTop25(){
+  const el = document.getElementById('t25'), note = document.getElementById('t25-note'), more = document.getElementById('t25-more');
+  let rows;
+  const P = X.D.poll;
+  if (X.hasPoll) {
+    rows = P.ranks.map(r=>({rank:r.rank, name:r.team, conf:BY[r.team]?BY[r.team].confName:'', rec:r.rec||record(r.team), prev:r.prev}));
+    note.textContent = [P.name, P.week].filter(Boolean).join(' · ');
+    document.getElementById('t25-h').textContent = 'Top 25';
+  } else {
+    rows = X.TEAMS.filter(t=>t.net).sort((a,b)=>a.net-b.net).slice(0,25).map(t=>({rank:t.net, name:t.name, conf:t.confName, rec:t.w+'–'+t.l}));
+    note.textContent = 'NCAA NET';
+    document.getElementById('t25-h').textContent = 'NET Top 25';
+    if (!rows.length) rows = X.TEAMS.slice(0,25).map((t,i)=>({rank:i+1, name:t.name, conf:t.confName, rec:t.w+'–'+t.l}));
+  }
+  const n = t25All ? rows.length : 10;
+  el.innerHTML = rows.slice(0,n).map(r=>{
+    let mv = '';
+    if (r.prev!==undefined) { if (!r.prev) mv = '<span class="mv" style="color:var(--blue)">NEW</span>'; else if (r.prev>r.rank) mv = `<span class="mv" style="color:var(--blue)">▲ ${r.prev-r.rank}</span>`; else if (r.prev<r.rank) mv = `<span class="mv" style="color:var(--bad)">▼ ${r.rank-r.prev}</span>`; }
+    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b>${esc(r.name)}</b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
+  }).join('');
+  more.textContent = t25All ? 'Show top 10' : 'Show 11–25';
+}
+document.getElementById('t25-more').onclick = ()=>{ t25All=!t25All; renderTop25(); };
+
+function renderMore(){
+  const pr = X.project(X.loadPicks());
+  const ones = (pr.lines[0]||[]).map(e=>e.teams[0]);
+  document.getElementById('ones').innerHTML = ones.map(r=>`<div><b>${esc(r.t.name)}</b><span>1 seed · ${esc(r.t.confName)}</span></div>`).join('');
+  const li = pr.lastIn.map(r=>esc(r.t.name)).join(', '), fo = pr.firstOut.map(r=>esc(r.t.name)).join(', ');
+  const n = Object.keys(X.loadPicks()).length;
+  document.getElementById('bub').innerHTML = `<b>Last four in:</b> ${li}<br><b>First four out:</b> ${fo}<br><span class="muted" style="font-size:13px">${n?`Your projection, with ${n} pick${n===1?'':'s'}.`:'Projection before any picks.'}</span>`;
+  // a peek at three blind resumes
+  const pool = X.TEAMS.filter(t=>t.net&&t.net<=50); const src = pool.length>=3?pool:X.TEAMS.slice(0,50);
+  const seed = Number(today.replace(/-/g,'')), pickT = [0,1,2].map(i=>src[(seed*(i+3)+i*17)%src.length]);
+  pickT.forEach((t,i)=>{ document.getElementById('mk'+(i+1)).textContent = t.w+'–'+t.l;
+    document.getElementById('mq'+(i+1)).textContent = t.quad&&t.quad[0]?t.quad[0].replace('-','–'):'—';
+    document.getElementById('mw'+(i+1)).textContent = (t.wab>0?'+':'')+t.wab.toFixed(1); });
+}
+
+function renderAll(){ renderTicker(); renderFeatured(); renderGames(); }
+renderAll(); renderTop25(); renderMore();
+
+/* live scores: ask ESPN directly for today's board, matched by game id. If the browser can't reach it, the saved scores stay. */
+let timer = null;
+async function refresh(){
+  if (!isToday || !list.length) return;
+  try {
+    const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates='+today.replace(/-/g,'')+'&groups=50&limit=1000', {cache:'no-store'});
+    if (!r.ok) throw 0;
+    const j = await r.json(); const ids = {}; list.forEach(g=>ids[g.id]=g);
+    (j.events||[]).forEach(ev=>{ const g = ids[String(ev.id)]; if (!g) return;
+      const c = (ev.competitions||[])[0]||{}, st = ((c.status||ev.status||{}).type)||{};
+      g.state = st.state || g.state; g.detail = st.shortDetail || g.detail;
+      (c.competitors||[]).forEach(x=>{ const v = x.score!=null&&x.score!==''?Number(x.score):null; if (x.homeAway==='home') g.hs=v; else g.as=v; });
+    });
+    live = true; renderAll();
+    clearTimeout(timer);
+    if (list.some(g=>g.state!=='post')) timer = setTimeout(()=>{ if (!document.hidden) refresh(); else document.addEventListener('visibilitychange', function f(){ if(!document.hidden){ document.removeEventListener('visibilitychange',f); refresh(); } }); }, 60000);
+  } catch(e) { /* keep the saved scores */ }
+}
+refresh();
+})();
+</script>
+</body>
+</html>

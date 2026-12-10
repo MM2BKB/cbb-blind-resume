@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/**', 'template.html', '.github/workflows/**']
+    paths: ['scripts/**', 'templates/**', 'assets/**', '.github/workflows/**']
 permissions:
   contents: write
   pages: write

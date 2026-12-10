@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projections · Full Court</title>
+<meta name="description" content="Pick any game left on the college basketball schedule and watch your projected 76-team NCAA tournament field change.">
+{{FONTS}}
+<link rel="stylesheet" href="assets/fc.css">
+<style>
+.wrap{gap:32px;padding-top:32px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.top h1{margin:0;font-size:56px}
+.top p{margin:6px 0 0;font-size:16px;color:var(--ink2);max-width:600px;line-height:1.5}
+.count{display:flex;gap:10px;align-items:stretch}
+.count .box{background:var(--dark);color:#F4F1EA;border-radius:12px;padding:12px 18px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center}
+.count .box b{font-family:var(--display);font-weight:800;font-size:34px;line-height:1}
+.count .box span{font-size:12px;color:#BDBDBD;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.reset{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px;min-height:44px;font:600 14px var(--body);cursor:pointer}
+.reset:hover{border-color:var(--ink)}
+.notice{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--ink2)}
+.cols{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.pick{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.day{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:8px 0;cursor:pointer;font-family:var(--body);font-weight:600;background:var(--card);color:var(--ink)}
+.day .dw{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.day .dd{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.1}
+.day .dn{font-size:11px;color:var(--muted);font-weight:500}
+.day[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day[aria-pressed=true] .dn{color:inherit;opacity:.75}
+.day .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.list{display:flex;flex-direction:column;gap:12px}
+.dayhead{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;margin:8px 0 -2px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;scroll-margin-top:20px}
+.g.flash{box-shadow:0 0 0 3px var(--accent)}
+.g .meta{flex:0 0 118px;display:flex;flex-direction:column;gap:4px}
+.g .meta .t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.g .meta .tag{font-size:12px;color:var(--muted)}
+.g .sides{flex:1 1 380px;display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center}
+.g .at{text-align:center;font-size:13px;color:var(--muted);font-weight:600}
+.side{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-radius:10px;padding:10px 14px;min-height:60px;font:600 15px var(--body);cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.side:hover{border-color:var(--ink)}
+.side[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#121212}
+.side .who{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.side .who small{font-size:12px;opacity:.8;font-weight:600}
+.side .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.side .pct{font-family:var(--display);font-weight:700;font-size:22px;flex:none}
+.side.mine .who span::after{content:" ★";color:var(--accent-text)}
+.side[aria-pressed=true].mine .who span::after{color:#121212}
+.g .nt{flex:0 0 auto;font-size:13px;color:var(--muted);min-width:104px;text-align:right}
+.g .nt.on{color:var(--accent-text);font-weight:600}
+
+.field{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.mine-card{background:var(--dark);color:#F4F1EA;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.mine-card label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#BDBDBD}
+.mine-card select{width:100%;min-height:44px;border-radius:10px;border:1.5px solid #444;background:#1F1F1F;color:#F4F1EA;font:600 15px var(--body);padding:8px 10px}
+.mine-card .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mine-card .nm{font-family:var(--display);font-weight:800;font-size:30px;text-transform:uppercase;line-height:1}
+.mine-card .sd{background:var(--accent);color:#121212;font-family:var(--display);font-weight:800;font-size:26px;padding:4px 14px;border-radius:10px;white-space:nowrap}
+.mine-card .sd.out{background:#333;color:#F4F1EA}
+.mine-card .st{font-size:14px;color:#D6D6D6;line-height:1.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.panel .sechead h2{font-size:30px}
+.ln{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.ln .rk{font-size:24px;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border-radius:6px;padding:6px 9px;font-size:13px;font-weight:600;line-height:1.3}
+.chip.me{background:var(--accent);color:#121212}
+.chip.pair{border:1px dashed var(--muted)}
+.chip .u{color:var(--good);font-weight:700}.chip .d{color:var(--bad);font-weight:700}
+.chip.me .u,.chip.me .d{color:#121212}
+.bubble{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bubble h3{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bubble ol{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+.legend{font-size:12px;color:var(--muted);line-height:1.5}
+@media (max-width:640px){
+  .top h1{font-size:44px}
+  .g .meta{flex:1 1 100%;flex-direction:row;gap:10px;align-items:baseline}
+  .g .nt{flex:1 1 100%;text-align:left;min-width:0}
+  .g .sides{flex:1 1 100%;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:6px}
+  .side{padding:8px 10px;font-size:14px}
+  .side .pct{font-size:19px}
+  .bubble{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+{{HEADER}}
+<main class="wrap">
+  <section class="top">
+    <div>
+      <h1 class="disp">Pick the season</h1>
+      <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser.</p>
+    </div>
+    <div class="count">
+      <button type="button" class="reset" id="reset">Clear picks</button>
+      <div class="box" aria-live="polite"><b id="npicks">0</b><span>games picked</span></div>
+    </div>
+  </section>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="cols">
+    <section class="pick" aria-labelledby="games-h">
+      <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Games left</h2>
+      <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter games"></div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <aside class="field" aria-labelledby="field-h">
+      <div class="mine-card">
+        <label for="myteam">Your team</label>
+        <select id="myteam"></select>
+        <div id="mine"></div>
+      </div>
+      <div class="panel">
+        <div class="sechead"><h2 id="field-h">Your projected field</h2><span class="note" id="fieldnote"></span></div>
+        <div id="lines" style="display:flex;flex-direction:column;gap:8px"></div>
+        <p class="legend">▲ ▼ seed lines moved by your picks. Dashed chips are Opening Round pairs: the winner takes that seed.</p>
+      </div>
+      <div class="panel bubble" id="bubble"></div>
+      <p class="hint" id="model"></p>
+    </aside>
+  </div>
+</main>
+
+<footer class="fc-foot"><div class="in">
+  <span class="brand">Full Court</span>
+  <span>Ratings: <a href="https://barttorvik.com">barttorvik.com</a> · Schedule: ESPN · NET: NCAA · Updated {{UPDATED}}</span>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="assets/fc.js"></script>
+<script>
+(function(){
+const X = window.FCX, {BY, esc, fmtTime, fmtDay, winProb, UPCOMING} = X;
+const games = UPCOMING, byId = {}; games.forEach(g=>byId[g.id]=g);
+
+/* picks for games that have since been played are dropped: the real result replaces them */
+let picks = X.loadPicks(), dropped = 0;
+Object.keys(picks).forEach(id=>{ if (!byId[id]) { delete picks[id]; dropped++; } });
+if (dropped) X.savePicks(picks);
+let my = X.loadMyTeam();
+const base = X.project({});
+let cur = X.project(picks);
+
+const dates = [...new Set(games.map(g=>g.date))];
+const perDay = {}; games.forEach(g=>perDay[g.date]=(perDay[g.date]||0)+1);
+const FILTERS = ['All games','Top 25','Bubble','My team','Unpicked'];
+let filter = 'All games';
+let day = dates[0] || null, focusId = null;
+const hp = new URLSearchParams(location.hash.slice(1));
+if (hp.get('d') && perDay[hp.get('d')]) day = hp.get('d');
+if (hp.get('g') && byId[hp.get('g')]) { focusId = hp.get('g'); day = byId[focusId].date; }
+
+const ranked = (t)=>!!X.rankTag(t.name);
+const nearCut = (t)=>{ const r = base.byName[t.name]; if (!r || r.auto) return false; return r.alRank >= base.cut-8 && r.alRank <= base.cut+8; };
+const seedTag = (t)=>{ const r = cur.byName[t.name]; if (!r) return ''; if (r.inField) return r.seed+' seed'; return r.alRank<=cur.cut+4 ? 'First out' : ''; };
+
+function renderDays(){
+  const el = document.getElementById('days');
+  const pickedOn = {}; Object.keys(picks).forEach(id=>{ const g=byId[id]; if(g) pickedOn[g.date]=1; });
+  el.innerHTML = dates.map(d=>`<button type="button" class="day" aria-pressed="${d===day}" data-day="${d}" aria-label="${fmtDay(d,{weekday:'long',month:'long'})}, ${perDay[d]} games"><span class="dw">${fmtDay(d,{weekday:'short',month:undefined,day:undefined})}</span><span class="dd">${fmtDay(d,{weekday:undefined})}</span><span class="dn">${perDay[d]} games</span>${pickedOn[d]?'<span class="dot" aria-hidden="true"></span>':''}</button>`).join('');
+  const on = el.querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
+}
+document.getElementById('days').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; if (filter==='My team') filter='All games'; renderDays(); renderFilters(); renderList(); history.replaceState(null,'','#d='+day); });
+
+function renderFilters(){
+  document.getElementById('filters').innerHTML = FILTERS.map(f=>`<button type="button" class="pill" aria-pressed="${f===filter}" data-f="${f}">${f}</button>`).join('');
+}
+document.getElementById('filters').addEventListener('click', e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderFilters(); renderList(); });
+
+function gameHtml(g){
+  const pk = picks[g.id], pH = winProb(g.h,g.a,g.neutral);
+  const tags = [];
+  if (ranked(g.h)||ranked(g.a)) tags.push('Top 25');
+  if (nearCut(g.h)||nearCut(g.a)) tags.push('Bubble');
+  if (g.h.conf===g.a.conf) tags.push(g.h.confName);
+  if (g.neutral) tags.push('Neutral');
+  if (g.tv) tags.push(g.tv);
+  const side = (t, s, p)=>{ const rk = X.rankTag(t.name), sd = seedTag(t), on = pk===s;
+    return `<button type="button" class="side${t.name===my?' mine':''}" aria-pressed="${on}" data-g="${g.id}" data-s="${s}" aria-label="Pick ${esc(t.name)}, ${X.pct(p)} percent to win">
+      <span class="who"><small>${[rk, t.w+'–'+t.l, sd].filter(Boolean).join(' · ')}</small><span>${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
+  const time = g.start ? fmtTime(g.start)+' ET' : 'Time TBA';
+  return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
+    <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
+    <div class="sides">${side(g.a,'a',1-pH)}<span class="at">${g.neutral?'vs':'at'}</span>${side(g.h,'h',pH)}</div>
+    <span class="nt${pk?' on':''}">${pk?'Your pick':'Counts by odds'}</span></article>`;
+}
+function renderList(){
+  const el = document.getElementById('list');
+  if (!games.length) { el.innerHTML = '<div class="empty">The rest of the schedule hasn\'t loaded yet. It updates once a day.</div>'; return; }
+  let L;
+  if (filter==='My team') {
+    if (!my) { el.innerHTML = '<div class="empty">Choose your team on the right to see all of its games.</div>'; return; }
+    L = games.filter(g=>g.h.name===my||g.a.name===my);
+  } else {
+    L = games.filter(g=>g.date===day);
+    if (filter==='Top 25') L = L.filter(g=>ranked(g.h)||ranked(g.a));
+    if (filter==='Bubble') L = L.filter(g=>nearCut(g.h)||nearCut(g.a));
+    if (filter==='Unpicked') L = L.filter(g=>!picks[g.id]);
+  }
+  // biggest games first within a day
+  const imp = g=>Math.min(g.h.em,g.a.em)+0.35*Math.max(g.h.em,g.a.em);
+  if (filter!=='My team') L.sort((x,y)=>imp(y)-imp(x));
+  if (!L.length) { el.innerHTML = `<div class="empty">No ${filter==='All games'?'':esc(filter.toLowerCase())+' '}games on ${fmtDay(day,{weekday:'long',month:'long'})}.</div>`; return; }
+  let h = '', last = null;
+  L.forEach(g=>{ if (filter==='My team' && g.date!==last) { h += `<h3 class="dayhead">${fmtDay(g.date,{weekday:'long',month:'long'})}</h3>`; last = g.date; } h += gameHtml(g); });
+  el.innerHTML = h;
+  if (focusId) { const f = document.getElementById('g-'+focusId); if (f) { f.scrollIntoView({block:'center'}); setTimeout(()=>f.classList.remove('flash'), 2400); } focusId = null; }
+}
+document.getElementById('list').addEventListener('click', e=>{
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const id = b.dataset.g, s = b.dataset.s;
+  if (picks[id]===s) delete picks[id]; else picks[id]=s;
+  X.savePicks(picks); cur = X.project(picks);
+  renderList(); renderField(); renderDays();
+  const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus();
+});
+
+function move(name){
+  const b = base.byName[name], c = cur.byName[name];
+  if (!b||!c) return '';
+  if (c.inField && !b.inField) return '<span class="u"> IN</span>';
+  if (!c.inField || !b.seed || !c.seed) return '';
+  const d = b.seed - c.seed;
+  return d>0 ? `<span class="u"> ▲${d}</span>` : d<0 ? `<span class="d"> ▼${-d}</span>` : '';
+}
+function renderField(){
+  document.getElementById('npicks').textContent = Object.keys(picks).length;
+  document.getElementById('fieldnote').textContent = `${cur.autos} auto · ${cur.atLarge} at-large`;
+  document.getElementById('lines').innerHTML = cur.lines.map((line,i)=>`<div class="ln"><span class="rk">${i+1}</span><div class="chips">${line.map(e=>{
+      const me = e.teams.some(r=>r.t.name===my);
+      const nm = e.teams.map(r=>esc(r.t.name)+move(r.t.name)).join(' / ');
+      return `<span class="chip${e.or?' pair':''}${me?' me':''}"${e.or?` title="Opening Round: ${e.kind==='at'?'at-large':'automatic bids'}"`:''}>${nm}</span>`;
+    }).join('')}</div></div>`).join('');
+  const li = cur.lastIn.map(r=>`<li>${esc(r.t.name)}${move(r.t.name)}</li>`).join(''), fo = cur.firstOut.map(r=>`<li>${esc(r.t.name)}</li>`).join('');
+  document.getElementById('bubble').innerHTML = `<div><h3 style="color:var(--blue)">Last four in</h3><ol>${li}</ol></div><div><h3 style="color:var(--accent-text)">First four out</h3><ol>${fo}</ol></div>`;
+  renderMine();
+}
+function renderMine(){
+  const el = document.getElementById('mine');
+  if (!my) { el.innerHTML = '<p class="st" style="margin:0">Choose a team to follow its seed as you pick.</p>'; return; }
+  const c = cur.byName[my], b = base.byName[my], t = c.t;
+  const w = Math.round(c.w), l = Math.round(c.l);
+  let seed, cls = '';
+  if (c.inField) seed = c.seed+' seed'; else { seed = 'Out'; cls = ' out'; }
+  const how = !c.inField ? (c.alRank<=cur.cut+4?'First four out':`${c.alRank-cur.cut} spots from the field`) : c.auto ? 'Auto bid: projected '+esc(t.confName)+' leader' : c.or ? 'At-large · Opening Round' : 'At-large';
+  let mv = '';
+  if (b && b.inField && c.inField) { const d = b.seed-c.seed; mv = d>0?` · up ${d} line${d>1?'s':''} from your picks`:d<0?` · down ${-d} line${d<-1?'s':''} from your picks`:''; }
+  else if (b && !b.inField && c.inField) mv = ' · into the field from your picks';
+  else if (b && b.inField && !c.inField) mv = ' · out of the field from your picks';
+  const left = games.filter(g=>g.h.name===my||g.a.name===my).length;
+  el.innerHTML = `<div class="row"><span class="nm">${esc(t.name)}</span><span class="sd${cls}">${seed}</span></div>
+    <span class="st">${how}${mv}<br>Projected ${w}–${l} · WAB ${(c.wab>0?'+':'')+c.wab.toFixed(1)}${t.net?' · NET '+t.net:''} · ${left} game${left===1?'':'s'} left</span>`;
+}
+const sel = document.getElementById('myteam');
+sel.innerHTML = '<option value="">Choose a team</option>' + X.TEAMS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option${t.name===my?' selected':''}>${esc(t.name)}</option>`).join('');
+sel.onchange = ()=>{ my = sel.value || null; X.saveMyTeam(my); renderMine(); renderField(); renderList(); };
+
+document.getElementById('reset').onclick = ()=>{ if (!Object.keys(picks).length) return; picks = {}; X.savePicks(picks); cur = X.project(picks); renderAll(); };
+
+const n = document.getElementById('notice');
+if (dropped) { n.hidden = false; n.textContent = `${dropped} of your picked game${dropped===1?' has':'s have'} been played since your last visit. The real result${dropped===1?' replaced your pick':'s replaced your picks'}.`; }
+
+document.getElementById('model').innerHTML = `How the projection works: each team's resume is its Wins Above Bubble from Torvik for games played, plus every game left (your pick, or the win odds when you haven't picked). Teams are ordered 65% by that projected WAB and 35% by efficiency, the resume-and-quality mix on the committee's team sheets. Each conference's projected regular-season leader gets the automatic bid. The 2027 field is 76 teams: the 12 lowest at-large teams and the 12 lowest automatic qualifiers play in the Opening Round. Win odds come from Torvik's adjusted efficiency, tempo and home court. ${games.length} games left through Selection Sunday.`;
+
+function renderAll(){ renderDays(); renderFilters(); renderList(); renderField(); }
+renderAll();
+})();
+</script>
+</body>
+</html>
