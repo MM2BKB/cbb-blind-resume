@@ -59,6 +59,8 @@
 .side[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#121212}
 .side .who{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .side .who small{font-size:12px;opacity:.8;font-weight:600}
+.side .who small .wp{color:var(--accent-text);font-weight:800}
+.side[aria-pressed=true] .who small .wp{color:#121212}
 .side .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .side .pct{font-family:var(--display);font-weight:700;font-size:22px;flex:none}
 .side.mine .who span::after{content:" ★";color:var(--accent-text)}
@@ -170,7 +172,7 @@ const dates = [...new Set(games.map(g=>g.date))];
 const perDay = {}; games.forEach(g=>perDay[g.date]=(perDay[g.date]||0)+1);
 const FILTERS = ['All games','Top 25','Bubble','My team','Unpicked'];
 let filter = 'All games';
-let day = dates[0] || null, focusId = null, query = '';
+let day = dates[0] || null, focusId = null, query = '', centerDay = true;
 const hp = new URLSearchParams(location.hash.slice(1));
 if (hp.get('d') && perDay[hp.get('d')]) day = hp.get('d');
 if (hp.get('g') && byId[hp.get('g')]) { focusId = hp.get('g'); day = byId[focusId].date; }
@@ -184,15 +186,28 @@ function renderDays(){
   const pickedOn = {}; Object.keys(picks).forEach(id=>{ const g=byId[id]; if(g) pickedOn[g.date]=1; });
   el.classList.toggle('dim', !!query);
   el.innerHTML = dates.map(d=>`<button type="button" class="day" aria-pressed="${d===day}" data-day="${d}" aria-label="${fmtDay(d,{weekday:'long',month:'long'})}, ${perDay[d]} games"><span class="dw">${fmtDay(d,{weekday:'short',month:undefined,day:undefined})}</span><span class="dd">${fmtDay(d,{weekday:undefined})}</span><span class="dn">${perDay[d]} games</span>${pickedOn[d]?'<span class="dot" aria-hidden="true"></span>':''}</button>`).join('');
-  const on = el.querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
+  // keep the chosen day in view by scrolling the strip sideways only, never the page
+  const on = el.querySelector('[aria-pressed=true]');
+  if (on && centerDay) { const a = on.getBoundingClientRect(), s = el.getBoundingClientRect(); el.scrollLeft += (a.left - s.left) - (s.width - a.width)/2; }
+  centerDay = false;
 }
-document.getElementById('days').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; setQuery(''); if (filter==='My team') filter='All games'; renderDays(); renderFilters(); renderList(); history.replaceState(null,'','#d='+day); });
+document.getElementById('days').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; centerDay=true; setQuery(''); if (filter==='My team') filter='All games'; renderDays(); renderFilters(); renderList(); history.replaceState(null,'','#d='+day); });
 
 function renderFilters(){
   document.getElementById('filters').innerHTML = FILTERS.map(f=>`<button type="button" class="pill" aria-pressed="${f===filter}" data-f="${f}">${f}</button>`).join('');
 }
 document.getElementById('filters').addEventListener('click', e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; renderFilters(); renderList(); });
 
+/* records with your picks counted: every game you've picked adds a win or a loss */
+let PREC = {};
+function tallyPicks(){
+  PREC = {};
+  Object.keys(picks).forEach(id=>{ const g = byId[id]; if (!g) return;
+    const w = picks[id]==='h'?g.h:g.a, l = picks[id]==='h'?g.a:g.h;
+    (PREC[w.name]=PREC[w.name]||[0,0])[0]++; (PREC[l.name]=PREC[l.name]||[0,0])[1]++; });
+}
+const recOf = (t)=>{ const a = PREC[t.name]||[0,0]; return [t.w+a[0], t.l+a[1], a[0]+a[1]]; };
+const recHtml = (t)=>{ const r = recOf(t); return r[2] ? `<b class="wp" title="Includes ${r[2]} of your picks (real record ${t.w}–${t.l})">${r[0]}–${r[1]}</b>` : `${r[0]}–${r[1]}`; };
 function gameHtml(g){
   const pk = picks[g.id], pH = winProb(g.h,g.a,g.neutral);
   const tags = [];
@@ -203,7 +218,7 @@ function gameHtml(g){
   if (g.tv) tags.push(g.tv);
   const side = (t, s, p)=>{ const rk = X.rankTag(t.name), sd = seedTag(t), on = pk===s;
     return `<button type="button" class="side${t.name===my?' mine':''}" aria-pressed="${on}" data-g="${g.id}" data-s="${s}" aria-label="Pick ${esc(t.name)}, ${X.pct(p)} percent to win">
-      <span class="who"><small>${[rk, t.w+'–'+t.l, sd].filter(Boolean).join(' · ')}</small><span>${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
+      <span class="who"><small>${[rk, recHtml(t), sd].filter(Boolean).join(' · ')}</small><span>${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
   const ft = fmtTime(g.start), time = ft ? ft+' ET' : 'Time TBA';
   return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
     <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
@@ -216,6 +231,7 @@ function matches(t){ const q = qlow(); if (!q) return true;
   return t.name.toLowerCase().includes(q) || t.confName.toLowerCase()===q || t.conf.toLowerCase()===q || (q.length>=3 && t.confName.toLowerCase().includes(q)); }
 function setQuery(v){ query = v; const i = document.getElementById('pq'); if (i.value!==v) i.value = v; document.getElementById('pq-clear').hidden = !v; }
 function renderList(){
+  tallyPicks();
   const el = document.getElementById('list');
   if (!games.length) { el.innerHTML = '<div class="empty">The rest of the schedule hasn\'t loaded yet. It updates once a day.</div>'; return; }
   let L;
@@ -249,11 +265,12 @@ function renderList(){
 }
 document.getElementById('list').addEventListener('click', e=>{
   const b = e.target.closest('[data-g]'); if (!b) return;
-  const id = b.dataset.g, s = b.dataset.s;
+  const id = b.dataset.g, s = b.dataset.s, y = window.scrollY;
   if (picks[id]===s) delete picks[id]; else picks[id]=s;
   X.savePicks(picks); cur = X.project(picks);
   renderList(); renderField(); renderDays();
-  const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus();
+  window.scrollTo(0, y);
+  const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
 });
 
 function move(name){
@@ -290,7 +307,7 @@ function renderMine(){
   else if (b && b.inField && !c.inField) mv = ' · out of the field from your picks';
   const left = games.filter(g=>g.h.name===my||g.a.name===my).length;
   el.innerHTML = `<div class="row"><span class="nm"><a href="${X.teamUrl(t.name)}">${esc(t.name)}</a></span><span class="sd${cls}">${seed}</span></div>
-    <span class="st">${how}${mv}<br>Projected ${w}–${l} · WAB ${(c.wab>0?'+':'')+c.wab.toFixed(1)}${t.net?' · NET '+t.net:''} · ${left} game${left===1?'':'s'} left</span>`;
+    <span class="st">${how}${mv}<br>${recOf(t)[2]?'Record with your picks '+recOf(t)[0]+'–'+recOf(t)[1]+' · ':'Record '+t.w+'–'+t.l+' · '}Projected ${w}–${l} · WAB ${(c.wab>0?'+':'')+c.wab.toFixed(1)}${t.net?' · NET '+t.net:''} · ${left} game${left===1?'':'s'} left</span>`;
 }
 const sel = document.getElementById('myteam');
 sel.innerHTML = '<option value="">Choose a team</option>' + X.TEAMS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option${t.name===my?' selected':''}>${esc(t.name)}</option>`).join('');

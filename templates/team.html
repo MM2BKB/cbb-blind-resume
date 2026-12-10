@@ -212,7 +212,7 @@ function render(){
       <div class="who">
         <span class="kick">${esc(T.confName)}${ap?' · AP #'+ap:''}</span>
         <h1 class="disp">${esc(T.name)}</h1>
-        <div class="pills"><span>${T.w}–${T.l} overall</span><span>${conf[0]}–${conf[1]} conference</span>
+        <div class="pills"><span>${T.w}–${T.l} overall</span>${(()=>{let w=0,l=0;left.forEach(g=>{const p=picks[g.id];if(!p)return;const won=(p==='h')===(g.h===T);won?w++:l++;});return w+l?`<span style="border-color:var(--accent);color:#F4F1EA">${T.w+w}–${T.l+l} with your picks</span>`:'';})()}<span>${conf[0]}–${conf[1]} conference</span>
           <button type="button" class="follow" id="follow" aria-pressed="${myTeam}">${myTeam?'★ Your team':'☆ Make my team'}</button></div>
       </div>
       <div class="seedbox${me.inField?'':' out'}"><span class="k">Your projected seed</span><span class="v">${me.inField?me.seed+' seed':'Out'}</span><span class="s">${esc(how)}</span></div>
