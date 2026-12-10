@@ -158,6 +158,11 @@ const ESPN = D.espn||{};
 const logoOf = (name)=>(ESPN[name]||[])[1]||'';
 const coachOf = (name)=>(ESPN[name]||[])[2]||'';
 const espnId = (name)=>(ESPN[name]||[])[0]||'';
+/* team logo as a small <img>: ESPN's resizer for a light file, the full image if that fails, nothing if both fail */
+const logoUrl = (name, px)=>{ const u = logoOf(name); if (!u) return ''; const m = /\/i\/teamlogos\/[^?]+\.png/.exec(u);
+  return m ? 'https://a.espncdn.com/combiner/i?img='+m[0]+'&h='+(px*2)+'&w='+(px*2) : u; };
+const logoImg = (name, px, cls)=>{ const u = logoOf(name); if (!u) return '';
+  return `<img class="tl${cls?' '+cls:''}" src="${esc(logoUrl(name,px))}" data-raw="${esc(u)}" alt="" width="${px}" height="${px}" loading="lazy" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src=this.dataset.raw}">`; };
 
 /* ---------------- labels */
 const rankTag = (name)=>{ if (hasPoll) return AP[name]?'#'+AP[name]:''; const t=BY[name]; return t&&t.net&&t.net<=25?'#'+t.net:''; };
@@ -165,5 +170,5 @@ const record = (name)=>{ const t=BY[name]; return t?t.w+'–'+t.l:''; };
 const initials = (name)=>String(name).replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 
 window.FCX = {D, TEAMS, BY, AP, hasPoll, CONF, todayET, addDays, fmtTime, fmtDay, esc, winProb, margin, UPCOMING, project,
-  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, logoOf, coachOf, espnId, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
+  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, logoOf, logoImg, coachOf, espnId, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
 })();

@@ -126,7 +126,7 @@ let picks = X.loadPicks();
 Object.keys(picks).forEach(id=>{ if (!X.UPCOMING.some(g=>g.id===id)) delete picks[id]; });
 
 const seedLabel = (r, cut)=>!r ? '—' : r.inField ? r.seed+' seed'+(r.or?' (OR)':'') : (r.alRank-cut<=4 ? 'First 4 out' : 'Out');
-const link = (n)=>BY[n]?`<a href="${teamUrl(n)}">${esc(n)}</a>`:esc(n);
+const link = (n, px)=>BY[n]?`${px?X.logoImg(n,px):''}<a href="${teamUrl(n)}">${esc(n)}</a>`:esc(n);
 
 /* ---------------- team index */
 if (!T) {
@@ -151,7 +151,7 @@ if (!T) {
       if (!shown.length) return;
       html += `<section class="conf" aria-label="${esc(cn)}"><h2>${esc(cn)} <small>${shown.length} team${shown.length===1?'':'s'}</small></h2>
         <div class="tr h"><span>Team</span><span class="n">Record</span><span class="n">NET</span><span class="n">Proj.</span></div>
-        ${shown.map(t=>{ const r = pr.byName[t.name]; return `<div class="tr"><a href="${teamUrl(t.name)}">${esc(t.name)}</a><span class="n">${t.w}–${t.l}</span><span class="n">${t.net||'—'}</span><span class="sd">${r.inField?r.seed+(r.auto?'*':''):''}</span></div>`; }).join('')}</section>`;
+        ${shown.map(t=>{ const r = pr.byName[t.name]; return `<div class="tr"><a href="${teamUrl(t.name)}">${X.logoImg(t.name,18)}${esc(t.name)}</a><span class="n">${t.w}–${t.l}</span><span class="n">${t.net||'—'}</span><span class="sd">${r.inField?r.seed+(r.auto?'*':''):''}</span></div>`; }).join('')}</section>`;
     });
     document.getElementById('confs').innerHTML = html || '<div class="empty" style="grid-column:1/-1">No teams or conferences match that search.</div>';
   };
@@ -253,7 +253,7 @@ function render(){
     const pk = picks[r.g.id], ft = fmtTime(r.g.start), when = fmtDay(r.g.date) + (ft?' · '+ft+' ET':' · Time TBA');
     return `<article class="ng"><div class="info">
       <span class="when">${esc(when)} · <span class="${r.quad===1?'q1':''}">Quad ${r.quad}</span>${r.g.tv?' · '+esc(r.g.tv):''}${bigSet.has(r.g.id)?'<span class="swing">Big swing</span>':''}</span>
-      <span class="opp">${r.where==='home'?'vs':r.where==='away'?'at':'vs'} ${link(r.opp.name)} <small>${X.rankTag(r.opp.name)?X.rankTag(r.opp.name)+' · ':''}${r.opp.w}–${r.opp.l}${r.opp.net?' · NET '+r.opp.net:''}${oppSeed(r.opp)}${r.where==='neutral'?' · neutral':''}</small></span>
+      <span class="opp">${r.where==='home'?'vs':r.where==='away'?'at':'vs'} ${link(r.opp.name,22)} <small>${X.rankTag(r.opp.name)?X.rankTag(r.opp.name)+' · ':''}${r.opp.w}–${r.opp.l}${r.opp.net?' · NET '+r.opp.net:''}${oppSeed(r.opp)}${r.where==='neutral'?' · neutral':''}</small></span>
       <span class="imp"><span class="w">Win → ${seedLabel(r.rw, pr.cut)}</span> · <span class="l">Loss → ${seedLabel(r.rl, pr.cut)}</span> · ${X.pct(r.p)}% to win</span>
     </div><div class="btns">
       <button type="button" class="wl win" aria-pressed="${pk===r.side}" data-g="${r.g.id}" data-s="${r.side}">Win</button>
@@ -263,9 +263,9 @@ function render(){
   // conference standings
   const mates = X.TEAMS.filter(t=>t.conf===T.conf).map(t=>({t, so:X.CONF_SO_FAR[t.name], r:pr.byName[t.name]}))
     .sort((a,b)=>(b.r.cw/Math.max(1,b.r.cw+b.r.cl))-(a.r.cw/Math.max(1,a.r.cw+a.r.cl)) || b.r.score-a.r.score);
-  const standings = mates.map(m=>`<tr class="${m.t===T?'me':''}"><td>${link(m.t.name)}${m.r.auto?'<span class="ab">Auto bid</span>':''}</td><td class="n">${m.so[0]}–${m.so[1]}</td><td class="n">${Math.round(m.r.cw)}–${Math.round(m.r.cl)}</td><td class="n">${m.r.inField?m.r.seed:'—'}</td></tr>`).join('');
+  const standings = mates.map(m=>`<tr class="${m.t===T?'me':''}"><td>${link(m.t.name,18)}${m.r.auto?'<span class="ab">Auto bid</span>':''}</td><td class="n">${m.so[0]}–${m.so[1]}</td><td class="n">${Math.round(m.r.cw)}–${Math.round(m.r.cl)}</td><td class="n">${m.r.inField?m.r.seed:'—'}</td></tr>`).join('');
   const results = played.map(g=>{ const o = BY[g.opp], w = g.us>g.them;
-    return `<tr><td>${fmtDay(g.date,{weekday:undefined})}</td><td>${g.home?'vs':'at'} ${link(g.opp)}</td><td class="res ${w?'W':'L'}">${w?'W':'L'} ${g.us}–${g.them}</td><td class="n">${o&&o.net?o.net:'—'}</td></tr>`; }).join('');
+    return `<tr><td>${fmtDay(g.date,{weekday:undefined})}</td><td>${g.home?'vs':'at'} ${link(g.opp,18)}</td><td class="res ${w?'W':'L'}">${w?'W':'L'} ${g.us}–${g.them}</td><td class="n">${o&&o.net?o.net:'—'}</td></tr>`; }).join('');
 
   app.innerHTML = `<section class="hero"><div class="in">
       <div class="logo">${logoSrc?`<img src="${esc(logoSrc)}" alt="" onerror="this.replaceWith(document.createTextNode('${X.initials(T.name)}'))">`:X.initials(T.name)}</div>

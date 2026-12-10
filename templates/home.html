@@ -204,13 +204,13 @@ function renderTicker(){
   const items = list.slice().sort((x,y)=>(order[x.state]??1)-(order[y.state]??1) || q(y)-q(x)).slice(0,30);
   el.innerHTML = items.map(g=>{ const s=status(g);
     const ln = (side)=>{ const nm = side==='h'?g.home:g.away, r=rk(g,side);
-      return `<span class="ln ${won(g,side)?'w':''} ${lost(g,side)?'lo':''}"><span>${r?'<small style="color:#FF8F4D;font-weight:700">'+r.slice(1)+'</small> ':''}${esc(g[side+'ab']||nm)}</span><span class="num">${sc(g,side)}</span></span>`; };
+      return `<span class="ln ${won(g,side)?'w':''} ${lost(g,side)?'lo':''}"><span>${X.logoImg(nm,16)}${r?'<small style="color:#FF8F4D;font-weight:700">'+r.slice(1)+'</small> ':''}${esc(g[side+'ab']||nm)}</span><span class="num">${sc(g,side)}</span></span>`; };
     return `<a class="tk" href="projections.html#d=${g.date}" title="${esc(g.away)} at ${esc(g.home)}"><span class="st ${s.live?'live':''}">${esc(s.txt)}</span>${ln('a')}${ln('h')}</a>`;
   }).join('');
 }
 
 function logo(g,side){
-  const nm = side==='h'?g.home:g.away, src = g[side+'logo'];
+  const nm = side==='h'?g.home:g.away, src = g[side+'logo'] || X.logoOf(nm);
   return `<div class="logo">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${initials(nm)}'))">`:initials(nm)}</div>`;
 }
 function renderFeatured(){
@@ -257,7 +257,7 @@ function renderFeatured(){
 function card(g){
   const s = status(g);
   const ln = (side)=>{ const nm = side==='h'?g.home:g.away, r = rk(g,side);
-    return `<div class="ln ${lost(g,side)?'lo':''}"><span class="nm">${r?'<small>'+r+'</small>':''}${esc(nm)}</span><span class="num">${g.state==='pre'?'—':sc(g,side)}</span></div>`; };
+    return `<div class="ln ${lost(g,side)?'lo':''}"><span class="nm">${X.logoImg(nm,22)}${r?'<small>'+r+'</small>':''}${esc(nm)}</span><span class="num">${g.state==='pre'?'—':sc(g,side)}</span></div>`; };
   let pr = '';
   if (g.state==='pre' && !begun(g) && BY[g.home] && BY[g.away]) { const p = winProb(BY[g.home],BY[g.away],g.neutral); const f = p>=.5?g.home:g.away; pr = `<span class="pr">${esc(f)} ${X.pct(Math.max(p,1-p))}% · tap to pick</span>`; }
   const inner = `<div class="hd"><span class="${s.cls}">${esc(s.txt)}</span><span class="tv">${esc(g.tv||'')}</span></div>${ln('a')}${ln('h')}${pr}`;
@@ -299,7 +299,7 @@ function renderTop25(){
   el.innerHTML = rows.slice(0,n).map(r=>{
     let mv = '';
     if (r.prev!==undefined) { if (!r.prev) mv = '<span class="mv" style="color:var(--blue)">NEW</span>'; else if (r.prev>r.rank) mv = `<span class="mv" style="color:var(--blue)">▲ ${r.prev-r.rank}</span>`; else if (r.prev<r.rank) mv = `<span class="mv" style="color:var(--bad)">▼ ${r.rank-r.prev}</span>`; }
-    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b><a href="${X.teamUrl(r.name)}">${esc(r.name)}</a> ${myRk(r.name)}</b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
+    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm" style="flex-direction:row;align-items:center;gap:10px">${X.logoImg(r.name,30,'big')}<span style="display:flex;flex-direction:column;min-width:0"><b><a href="${X.teamUrl(r.name)}">${esc(r.name)}</a> ${myRk(r.name)}</b><span>${esc(r.conf)}</span></span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
   }).join('');
   more.textContent = t25All ? 'Show top 10' : 'Show 11–25';
 }
@@ -308,7 +308,7 @@ document.getElementById('t25-more').onclick = ()=>{ t25All=!t25All; renderTop25(
 function renderMore(){
   const pr = X.project(X.loadPicks());
   const ones = (pr.lines[0]||[]).map(e=>e.teams[0]);
-  document.getElementById('ones').innerHTML = ones.map(r=>`<div><b><a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a></b><span>1 seed · ${esc(r.t.confName)}</span></div>`).join('');
+  document.getElementById('ones').innerHTML = ones.map(r=>`<div><b>${X.logoImg(r.t.name,18)}<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a></b><span>1 seed · ${esc(r.t.confName)}</span></div>`).join('');
   const li = pr.lastIn.map(r=>esc(r.t.name)).join(', '), fo = pr.firstOut.map(r=>esc(r.t.name)).join(', ');
   const n = Object.keys(X.loadPicks()).length;
   document.getElementById('bub').innerHTML = `<b>Last four in:</b> ${li}<br><b>First four out:</b> ${fo}<br><span class="muted" style="font-size:13px">${n?`Your projection, with ${n} pick${n===1?'':'s'}.`:'Projection before any picks.'}</span>`;

@@ -218,7 +218,7 @@ function gameHtml(g){
   if (g.tv) tags.push(g.tv);
   const side = (t, s, p)=>{ const rk = X.rankTag(t.name), sd = seedTag(t), on = pk===s;
     return `<button type="button" class="side${t.name===my?' mine':''}" aria-pressed="${on}" data-g="${g.id}" data-s="${s}" aria-label="Pick ${esc(t.name)}, ${X.pct(p)} percent to win">
-      <span class="who"><small>${[rk, recHtml(t), sd].filter(Boolean).join(' · ')}</small><span>${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
+      <span class="who"><small>${[rk, recHtml(t), sd].filter(Boolean).join(' · ')}</small><span>${X.logoImg(t.name,20)}${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
   const ft = fmtTime(g.start), time = ft ? ft+' ET' : 'Time TBA';
   return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
     <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
@@ -286,10 +286,10 @@ function renderField(){
   document.getElementById('fieldnote').textContent = `${cur.autos} auto · ${cur.atLarge} at-large`;
   document.getElementById('lines').innerHTML = cur.lines.map((line,i)=>`<div class="ln"><span class="rk">${i+1}</span><div class="chips">${line.map(e=>{
       const me = e.teams.some(r=>r.t.name===my);
-      const nm = e.teams.map(r=>`<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a>`+move(r.t.name)).join(' / ');
+      const nm = e.teams.map(r=>`${X.logoImg(r.t.name,16)}<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a>`+move(r.t.name)).join(' / ');
       return `<span class="chip${e.or?' pair':''}${me?' me':''}"${e.or?` title="Opening Round: ${e.kind==='at'?'at-large':'automatic bids'}"`:''}>${nm}</span>`;
     }).join('')}</div></div>`).join('');
-  const li = cur.lastIn.map(r=>`<li>${esc(r.t.name)}${move(r.t.name)}</li>`).join(''), fo = cur.firstOut.map(r=>`<li>${esc(r.t.name)}</li>`).join('');
+  const li = cur.lastIn.map(r=>`<li>${X.logoImg(r.t.name,16)}<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a>${move(r.t.name)}</li>`).join(''), fo = cur.firstOut.map(r=>`<li>${X.logoImg(r.t.name,16)}<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a></li>`).join('');
   document.getElementById('bubble').innerHTML = `<div><h3 style="color:var(--blue)">Last four in</h3><ol>${li}</ol></div><div><h3 style="color:var(--accent-text)">First four out</h3><ol>${fo}</ol></div>`;
   renderMine();
 }
@@ -306,7 +306,7 @@ function renderMine(){
   else if (b && !b.inField && c.inField) mv = ' · into the field from your picks';
   else if (b && b.inField && !c.inField) mv = ' · out of the field from your picks';
   const left = games.filter(g=>g.h.name===my||g.a.name===my).length;
-  el.innerHTML = `<div class="row"><span class="nm"><a href="${X.teamUrl(t.name)}">${esc(t.name)}</a></span><span class="sd${cls}">${seed}</span></div>
+  el.innerHTML = `<div class="row"><span class="nm">${X.logoImg(t.name,32)}<a href="${X.teamUrl(t.name)}">${esc(t.name)}</a></span><span class="sd${cls}">${seed}</span></div>
     <span class="st">${how}${mv}<br>${recOf(t)[2]?'Record with your picks '+recOf(t)[0]+'–'+recOf(t)[1]+' · ':'Record '+t.w+'–'+t.l+' · '}Projected ${w}–${l} · WAB ${(c.wab>0?'+':'')+c.wab.toFixed(1)}${t.net?' · NET '+t.net:''} · ${left} game${left===1?'':'s'} left</span>`;
 }
 const sel = document.getElementById('myteam');
