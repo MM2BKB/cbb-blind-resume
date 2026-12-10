@@ -6,20 +6,18 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          cat > p.py <<'P'
-          import json,urllib.request
-          def g(u): return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=40).read())
-          W="https://site.web.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/athletes/statistics"
-          d=g(W); print("AS keys",list(d.keys()))
-          for k,v in d.items():
-              if k not in("teamTotals","team","season","requestedSeason"): print(k, json.dumps(v)[:2500])
-          print("TT cats",[ (c["name"],[s["name"] for s in c["stats"]]) for c in d.get("teamTotals",[])])
-          r=g("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/150/roster")
-          a=r["athletes"][0]; print("ROSTER keys",list(r.keys()),"athlete keys",list(a.keys())); print({k:a.get(k) for k in ("jersey","position","experience","displayHeight","displayWeight","headshot","birthPlace","status")})
-          print("coach",json.dumps(r.get("coach"))[:400])
-          b=g("https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/statistics/byathlete?limit=1000&season=2027")
-          print("BY pag",b["pagination"]); x=b["athletes"][0]; print("BY keys",list(x.keys()), list(x["athlete"].keys())); print(json.dumps({k:x["athlete"].get(k) for k in ("teamId","teamName","teamShortName","position","teamUId")})); print(json.dumps(x["categories"])[:1500])
-          print("BY cats",[(c["name"],c["names"]) for c in b["categories"]])
+          cd scripts && python3 - <<'P'
+          import json, csv, time, update as u
+          t0=time.time()
+          teams=[r[0] for r in csv.reader(open('../data/teams.csv')) if len(r)>=8]
+          m=u.Mapper(teams)
+          ro=u.fetch_rosters(m)
+          print("SECS",round(time.time()-t0))
+          s=json.dumps(ro,separators=(",",":")); print("BYTES",len(s))
+          d=ro["Duke"]; print("DUKE", json.dumps({k:d[k] for k in ("id","logo","coach","team")}))
+          for p in d["players"][:4]: print("P",p)
+          print("NOSTATS", sum(1 for v in ro.values() if not any(p[8] for p in v["players"])), [n for n,v in ro.items() if not v["players"]][:10])
+          print("MISSING", [n for n in teams if n not in ro][:20])
           P
-          python3 p.py

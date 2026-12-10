@@ -389,6 +389,140 @@ def _extras(comp, cs):
             x[side + "ab"] = t["abbreviation"]
     return x
 
+# ---------------------------------------------------------------- rosters and stats (once a day)
+ROSTERS_JSON = os.path.join(DATA, "rosters.json")
+SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
+BYATHLETE = ("https://site.web.api.espn.com/apis/common/v3/sports/basketball/mens-college-basketball/"
+             "statistics/byathlete?season={season}&limit=1000&page={page}")
+# the player and team numbers the site keeps, from ESPN's stat names
+PLAYER_STATS = ["gamesPlayed", "avgMinutes", "avgPoints", "avgRebounds", "avgAssists", "fieldGoalPct",
+                "threePointFieldGoalPct", "freeThrowPct", "avgSteals", "avgBlocks", "avgTurnovers",
+                "avgThreePointFieldGoalsAttempted", "PER"]
+TEAM_STATS = ["avgPoints", "fieldGoalPct", "threePointFieldGoalPct", "freeThrowPct", "avgRebounds",
+              "avgOffensiveRebounds", "avgAssists", "avgTurnovers", "avgSteals", "avgBlocks",
+              "avgThreePointFieldGoalsAttempted", "avgFieldGoalsAttempted", "assistTurnoverRatio"]
+
+def _num(v):
+    try:
+        f = float(v)
+        return round(f, 3) if f == f else None
+    except (TypeError, ValueError):
+        return None
+
+def fetch_espn_teams(mapper):
+    """{our team name: {id, logo, color, abbr}} for every ESPN Division I team we can match."""
+    payload = json.loads(http_get(SITE + "/teams?limit=500&groups=50"))
+    out = {}
+    for lg in ((payload.get("sports") or [{}])[0].get("leagues") or []):
+        for w in lg.get("teams") or []:
+            t = w.get("team") or {}
+            name, ok = mapper(t.get("location") or t.get("displayName") or "")
+            if not ok:
+                continue
+            logo = next((l.get("href") for l in t.get("logos") or [] if l.get("href")), "")
+            out[name] = {"id": str(t.get("id")), "logo": logo, "color": t.get("color") or "", "abbr": t.get("abbreviation") or ""}
+    return out
+
+def _roster_one(name, tid):
+    """Roster and team stats for one team (two requests)."""
+    r = json.loads(http_get(f"{SITE}/teams/{tid}/roster"))
+    players = {}
+    for a in r.get("athletes") or []:
+        exp = (a.get("experience") or {})
+        pos = (a.get("position") or {})
+        players[str(a.get("id"))] = {"n": a.get("displayName") or a.get("fullName") or "", "j": a.get("jersey") or "",
+                                     "p": pos.get("abbreviation") or "", "c": exp.get("abbreviation") or exp.get("displayValue") or "",
+                                     "h": a.get("displayHeight") or "", "w": (a.get("displayWeight") or "").replace(" lbs", ""),
+                                     "from": ((a.get("birthPlace") or {}).get("displayText") or "")}
+    coach = ""
+    for c in r.get("coach") or []:
+        coach = " ".join(x for x in (c.get("firstName"), c.get("lastName")) if x)
+        break
+    team = {}
+    try:
+        s = json.loads(http_get(f"{SITE}/teams/{tid}/statistics"))
+        cats = (((s.get("results") or {}).get("stats") or {}).get("categories")) or []
+        for c in cats:
+            for st in c.get("stats") or []:
+                if st.get("name") in TEAM_STATS and st.get("name") not in team:
+                    team[st["name"]] = _num(st.get("value"))
+    except Exception as e:
+        log("Team stats failed for", name, ":", e)
+    return name, {"coach": coach, "players": players, "team": team}
+
+def fetch_player_stats(season):
+    """{ESPN athlete id: {stat: value}} for every player with stats this season (about 8 requests)."""
+    out, page, pages = {}, 1, 1
+    while page <= pages and page <= 20:
+        d = json.loads(http_get(BYATHLETE.format(season=season, page=page)))
+        pages = int((d.get("pagination") or {}).get("pages") or 1)
+        names = {c.get("name"): c.get("names") or [] for c in d.get("categories") or []}
+        for row in d.get("athletes") or []:
+            a = row.get("athlete") or {}
+            vals = {}
+            for c in row.get("categories") or []:
+                keys = names.get(c.get("name")) or c.get("names") or []
+                arr = next((c[k] for k in ("totals", "values", "stats") if isinstance(c.get(k), list) and len(c[k]) == len(keys)), None)
+                if arr is None:
+                    continue
+                for k, v in zip(keys, arr):
+                    if k in PLAYER_STATS and k not in vals:
+                        vals[k] = _num(v)
+            if vals:
+                vals["_team"] = str(a.get("teamId") or "")
+                vals["_n"] = a.get("displayName") or ""
+                vals["_p"] = ((a.get("position") or {}).get("abbreviation")) or ""
+                out[str(a.get("id"))] = vals
+        page += 1
+    return out
+
+def fetch_rosters(mapper):
+    """Everything the team pages show about players, keyed by our team name, or None."""
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        teams = fetch_espn_teams(mapper)
+    except Exception as e:
+        log("ESPN team list failed:", e)
+        return None
+    if len(teams) < 300:
+        log("ESPN team list matched only", len(teams), "teams")
+        return None
+    rosters, errors = {}, 0
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(_roster_one, n, v["id"]) for n, v in teams.items()]
+        for f in futs:
+            try:
+                n, r = f.result()
+                rosters[n] = r
+            except Exception as e:
+                errors += 1
+    try:
+        stats = fetch_player_stats(SEASON_YEAR)
+    except Exception as e:
+        log("Player stats failed:", e)
+        stats = {}
+    by_team = {}
+    for pid, s in stats.items():
+        by_team.setdefault(s["_team"], {})[pid] = s
+    out = {}
+    for name, info in teams.items():
+        r = rosters.get(name) or {"coach": "", "players": {}, "team": {}}
+        st = by_team.get(info["id"], {})
+        rows = []
+        for pid, p in r["players"].items():
+            s = st.get(pid, {})
+            rows.append([p["n"], p["j"], p["p"], p["c"], p["h"], p["w"]] + [s.get(k) for k in PLAYER_STATS] + [pid])
+        for pid, s in st.items():   # played this season but missing from the roster page
+            if pid not in r["players"]:
+                rows.append([s.get("_n", ""), "", s.get("_p", ""), "", "", ""] + [s.get(k) for k in PLAYER_STATS] + [pid])
+        rows.sort(key=lambda x: -(x[8] or -1))
+        out[name] = {"id": info["id"], "logo": info["logo"], "color": info["color"], "abbr": info["abbr"],
+                     "coach": r["coach"], "team": r["team"], "cols": ["name", "jersey", "pos", "class", "ht", "wt"] + PLAYER_STATS + ["espnId"],
+                     "players": rows}
+    log("Rosters saved:", len(out), "teams,", sum(len(v["players"]) for v in out.values()), "players,",
+        len(stats), "player stat lines (", errors, "roster errors )")
+    return out
+
 # ---------------------------------------------------------------- rest-of-season schedule and AP poll
 FUTURE_JSON = os.path.join(DATA, "future.json")
 POLL_JSON = os.path.join(DATA, "poll.json")
@@ -527,6 +661,12 @@ def main():
                       open(FUTURE_JSON, "w"), separators=(",", ":"))
             meta["future_day"] = today.isoformat()
             log("Future schedule saved:", len(fut), "games through", SELECTION_SUNDAY.isoformat())
+    # rosters and player stats, also once a day
+    if meta.get("rosters_day") != today.isoformat() or not os.path.exists(ROSTERS_JSON) or os.environ.get("FORCE_ROSTERS"):
+        ro = fetch_rosters(mapper)
+        if ro:
+            json.dump(ro, open(ROSTERS_JSON, "w"), separators=(",", ":"))
+            meta["rosters_day"] = today.isoformat()
     rows = sorted(games.values(), key=lambda g: (g[0], g[5]))
     if not got_any:
         rows = undated + rows      # keep the starter data until real results arrive
