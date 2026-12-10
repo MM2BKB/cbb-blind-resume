@@ -4,6 +4,7 @@ College basketball in one place, built on real data.
 
 - **Home** (`index.html`): today's scores ticker, the Game of the Night with Full Court's win odds, every game today, and the AP Top 25 (NET Top 25 if the poll can't load). When ESPN can be reached from the browser, scores refresh every minute.
 - **Projections** (`projections.html`): pick any game left on the schedule. Your picks change each team's resume, and the 76-team field (2027 format) is rebuilt on the spot. Picks are saved in the visitor's browser, and real results replace them once games are played.
+- **Teams** (`team.html`): every team by conference, searchable. `team.html?t=Kentucky` opens one team: its resume, projected seed, the seed it would get with a win or a loss in each game left, results so far, and conference standings.
 - **Blind Resume** (`resume.html`): rank anonymous top-50 resumes three at a time to build your own Top 40.
 
 The site rebuilds itself four times a day:
@@ -16,7 +17,7 @@ The site rebuilds itself four times a day:
 
 | File | What it is |
 | --- | --- |
-| `templates/home.html`, `templates/projections.html`, `templates/resume.html` | The three pages. Edit these to change how a page looks or works. |
+| `templates/home.html`, `templates/projections.html`, `templates/team.html`, `templates/resume.html` | The four pages. Edit these to change how a page looks or works. |
 | `assets/fc.css` | Shared Full Court styles for Home and Projections. |
 | `assets/fc.js` | Shared code: game odds and the projection model. |
 | `data/teams.csv` | Ratings: name, conference, record, adjusted offense, adjusted defense, Barthag, tempo, WAB. |

@@ -4,6 +4,7 @@
 Pages:
   index.html        Home: today's games, game of the night, AP Top 25
   projections.html  Pick upcoming games and see the projected 76-team field
+  team.html         Teams: every team (searchable), or one team's page with ?t=Name
   resume.html       Blind Resume: rank anonymous resumes three at a time
 Every page gets the same Full Court header. Home and Projections share assets/fc.css,
 assets/fc.js and data.js (all ratings, ranks and schedules in one file).
@@ -62,7 +63,7 @@ fc_data = {
 }
 
 # ------------------------------------------------------------------ shared header
-NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("resume.html", "Blind Resume")]
+NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("team.html", "Teams"), ("resume.html", "Blind Resume")]
 def header(active):
     links = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>' for href, label in NAV)
@@ -103,7 +104,7 @@ def page(tpl, out, active):
     html = html.replace("{{HEADER}}", header(active)).replace("{{FONTS}}", FONTS).replace("{{UPDATED}}", updated)
     return html
 
-for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html")):
+for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html"), ("team.html", "team.html")):
     open(os.path.join(OUT, out), "w").write(page(tpl, out, out))
 
 # Blind Resume keeps its own inlined data

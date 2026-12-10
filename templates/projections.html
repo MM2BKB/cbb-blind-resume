@@ -30,6 +30,21 @@
 .day[aria-pressed=true] .dn{color:inherit;opacity:.75}
 .day .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:2px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.psearch{display:flex;flex-direction:column;gap:6px}
+.psearch label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.psearch .row{display:flex;gap:8px}
+.psearch input{flex:1 1 auto;min-width:0;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:500 16px var(--body);background:var(--card);color:var(--ink)}
+.psearch input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+.psearch .clr{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px;min-height:48px;font:600 14px var(--body);cursor:pointer}
+.qnote{font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.qnote b{color:var(--ink)}
+.qnote button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:600 13px var(--body);cursor:pointer}
+.qnote button:hover,.psearch .clr:hover{border-color:var(--ink)}
+.days.dim .day[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line)}
+.chip a{color:inherit}
+.chip a:hover{text-decoration:underline}
+.mine-card .nm a{color:#F4F1EA}
+.mine-card .nm a:hover{color:var(--accent)}
 .list{display:flex;flex-direction:column;gap:12px}
 .dayhead{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;margin:8px 0 -2px}
 .g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;scroll-margin-top:20px}
@@ -103,8 +118,14 @@
   <div class="cols">
     <section class="pick" aria-labelledby="games-h">
       <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Games left</h2>
+      <div class="psearch">
+        <label for="pq">Search teams or conferences</label>
+        <div class="row"><input id="pq" type="search" list="pq-list" placeholder="Try “Kentucky” or “SEC”" autocomplete="off"><button type="button" class="clr" id="pq-clear" hidden>Clear</button></div>
+        <datalist id="pq-list"></datalist>
+      </div>
       <div class="days" id="days" role="group" aria-label="Choose a day"></div>
       <div class="filters" id="filters" role="group" aria-label="Filter games"></div>
+      <div class="qnote" id="qnote" hidden></div>
       <div class="list" id="list"></div>
     </section>
 
@@ -149,7 +170,7 @@ const dates = [...new Set(games.map(g=>g.date))];
 const perDay = {}; games.forEach(g=>perDay[g.date]=(perDay[g.date]||0)+1);
 const FILTERS = ['All games','Top 25','Bubble','My team','Unpicked'];
 let filter = 'All games';
-let day = dates[0] || null, focusId = null;
+let day = dates[0] || null, focusId = null, query = '';
 const hp = new URLSearchParams(location.hash.slice(1));
 if (hp.get('d') && perDay[hp.get('d')]) day = hp.get('d');
 if (hp.get('g') && byId[hp.get('g')]) { focusId = hp.get('g'); day = byId[focusId].date; }
@@ -161,10 +182,11 @@ const seedTag = (t)=>{ const r = cur.byName[t.name]; if (!r) return ''; if (r.in
 function renderDays(){
   const el = document.getElementById('days');
   const pickedOn = {}; Object.keys(picks).forEach(id=>{ const g=byId[id]; if(g) pickedOn[g.date]=1; });
+  el.classList.toggle('dim', !!query);
   el.innerHTML = dates.map(d=>`<button type="button" class="day" aria-pressed="${d===day}" data-day="${d}" aria-label="${fmtDay(d,{weekday:'long',month:'long'})}, ${perDay[d]} games"><span class="dw">${fmtDay(d,{weekday:'short',month:undefined,day:undefined})}</span><span class="dd">${fmtDay(d,{weekday:undefined})}</span><span class="dn">${perDay[d]} games</span>${pickedOn[d]?'<span class="dot" aria-hidden="true"></span>':''}</button>`).join('');
   const on = el.querySelector('[aria-pressed=true]'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
 }
-document.getElementById('days').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; if (filter==='My team') filter='All games'; renderDays(); renderFilters(); renderList(); history.replaceState(null,'','#d='+day); });
+document.getElementById('days').addEventListener('click', e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; setQuery(''); if (filter==='My team') filter='All games'; renderDays(); renderFilters(); renderList(); history.replaceState(null,'','#d='+day); });
 
 function renderFilters(){
   document.getElementById('filters').innerHTML = FILTERS.map(f=>`<button type="button" class="pill" aria-pressed="${f===filter}" data-f="${f}">${f}</button>`).join('');
@@ -182,31 +204,46 @@ function gameHtml(g){
   const side = (t, s, p)=>{ const rk = X.rankTag(t.name), sd = seedTag(t), on = pk===s;
     return `<button type="button" class="side${t.name===my?' mine':''}" aria-pressed="${on}" data-g="${g.id}" data-s="${s}" aria-label="Pick ${esc(t.name)}, ${X.pct(p)} percent to win">
       <span class="who"><small>${[rk, t.w+'–'+t.l, sd].filter(Boolean).join(' · ')}</small><span>${esc(t.name)}</span></span><span class="pct">${on?'✓':X.pct(p)+'%'}</span></button>`; };
-  const time = g.start ? fmtTime(g.start)+' ET' : 'Time TBA';
+  const ft = fmtTime(g.start), time = ft ? ft+' ET' : 'Time TBA';
   return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
     <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
     <div class="sides">${side(g.a,'a',1-pH)}<span class="at">${g.neutral?'vs':'at'}</span>${side(g.h,'h',pH)}</div>
     <span class="nt${pk?' on':''}">${pk?'Your pick':'Counts by odds'}</span></article>`;
 }
+let shown = [];
+const qlow = ()=>query.trim().toLowerCase();
+function matches(t){ const q = qlow(); if (!q) return true;
+  return t.name.toLowerCase().includes(q) || t.confName.toLowerCase()===q || t.conf.toLowerCase()===q || (q.length>=3 && t.confName.toLowerCase().includes(q)); }
+function setQuery(v){ query = v; const i = document.getElementById('pq'); if (i.value!==v) i.value = v; document.getElementById('pq-clear').hidden = !v; }
 function renderList(){
   const el = document.getElementById('list');
   if (!games.length) { el.innerHTML = '<div class="empty">The rest of the schedule hasn\'t loaded yet. It updates once a day.</div>'; return; }
   let L;
-  if (filter==='My team') {
-    if (!my) { el.innerHTML = '<div class="empty">Choose your team on the right to see all of its games.</div>'; return; }
-    L = games.filter(g=>g.h.name===my||g.a.name===my);
-  } else {
-    L = games.filter(g=>g.date===day);
-    if (filter==='Top 25') L = L.filter(g=>ranked(g.h)||ranked(g.a));
-    if (filter==='Bubble') L = L.filter(g=>nearCut(g.h)||nearCut(g.a));
-    if (filter==='Unpicked') L = L.filter(g=>!picks[g.id]);
-  }
+  const across = !!query || filter==='My team';   // searching or following a team shows every date
+  if (filter==='My team' && !my) { el.innerHTML = '<div class="empty">Choose your team on the right to see all of its games.</div>'; return; }
+  L = across ? games.slice() : games.filter(g=>g.date===day);
+  if (query) L = L.filter(g=>matches(g.h)||matches(g.a));
+  if (filter==='My team') L = L.filter(g=>g.h.name===my||g.a.name===my);
+  if (filter==='Top 25') L = L.filter(g=>ranked(g.h)||ranked(g.a));
+  if (filter==='Bubble') L = L.filter(g=>nearCut(g.h)||nearCut(g.a));
+  if (filter==='Unpicked') L = L.filter(g=>!picks[g.id]);
   // biggest games first within a day
   const imp = g=>Math.min(g.h.em,g.a.em)+0.35*Math.max(g.h.em,g.a.em);
-  if (filter!=='My team') L.sort((x,y)=>imp(y)-imp(x));
-  if (!L.length) { el.innerHTML = `<div class="empty">No ${filter==='All games'?'':esc(filter.toLowerCase())+' '}games on ${fmtDay(day,{weekday:'long',month:'long'})}.</div>`; return; }
+  if (!across) L.sort((x,y)=>imp(y)-imp(x));
+  const qn = document.getElementById('qnote');
+  if (query) {
+    const open = L.filter(g=>!picks[g.id]);
+    qn.hidden = false;
+    qn.innerHTML = `<span><b>${L.length}</b> game${L.length===1?'':'s'} left for “${esc(query)}”${filter!=='All games'?' · '+esc(filter):''}</span>`+
+      (open.length?`<button type="button" id="favs">Pick the favorite in ${open.length===L.length?'all':'the '+open.length+' unpicked'}</button>`:'')+
+      (L.some(g=>picks[g.id])?`<button type="button" id="unpick">Clear these picks</button>`:'');
+  } else qn.hidden = true;
+  shown = L;
+  if (!L.length) { el.innerHTML = query ? `<div class="empty">No games left match “${esc(query)}”${filter!=='All games'?' with the '+esc(filter)+' filter':''}.</div>` : `<div class="empty">No ${filter==='All games'?'':esc(filter.toLowerCase())+' '}games on ${fmtDay(day,{weekday:'long',month:'long'})}.</div>`; return; }
+  const CAP = 300;
   let h = '', last = null;
-  L.forEach(g=>{ if (filter==='My team' && g.date!==last) { h += `<h3 class="dayhead">${fmtDay(g.date,{weekday:'long',month:'long'})}</h3>`; last = g.date; } h += gameHtml(g); });
+  L.slice(0,CAP).forEach(g=>{ if (across && g.date!==last) { h += `<h3 class="dayhead">${fmtDay(g.date,{weekday:'long',month:'long'})}</h3>`; last = g.date; } h += gameHtml(g); });
+  if (L.length>CAP) h += `<div class="empty">Showing the first ${CAP} of ${L.length} games. Narrow the search to see the rest.</div>`;
   el.innerHTML = h;
   if (focusId) { const f = document.getElementById('g-'+focusId); if (f) { f.scrollIntoView({block:'center'}); setTimeout(()=>f.classList.remove('flash'), 2400); } focusId = null; }
 }
@@ -232,7 +269,7 @@ function renderField(){
   document.getElementById('fieldnote').textContent = `${cur.autos} auto · ${cur.atLarge} at-large`;
   document.getElementById('lines').innerHTML = cur.lines.map((line,i)=>`<div class="ln"><span class="rk">${i+1}</span><div class="chips">${line.map(e=>{
       const me = e.teams.some(r=>r.t.name===my);
-      const nm = e.teams.map(r=>esc(r.t.name)+move(r.t.name)).join(' / ');
+      const nm = e.teams.map(r=>`<a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a>`+move(r.t.name)).join(' / ');
       return `<span class="chip${e.or?' pair':''}${me?' me':''}"${e.or?` title="Opening Round: ${e.kind==='at'?'at-large':'automatic bids'}"`:''}>${nm}</span>`;
     }).join('')}</div></div>`).join('');
   const li = cur.lastIn.map(r=>`<li>${esc(r.t.name)}${move(r.t.name)}</li>`).join(''), fo = cur.firstOut.map(r=>`<li>${esc(r.t.name)}</li>`).join('');
@@ -252,7 +289,7 @@ function renderMine(){
   else if (b && !b.inField && c.inField) mv = ' · into the field from your picks';
   else if (b && b.inField && !c.inField) mv = ' · out of the field from your picks';
   const left = games.filter(g=>g.h.name===my||g.a.name===my).length;
-  el.innerHTML = `<div class="row"><span class="nm">${esc(t.name)}</span><span class="sd${cls}">${seed}</span></div>
+  el.innerHTML = `<div class="row"><span class="nm"><a href="${X.teamUrl(t.name)}">${esc(t.name)}</a></span><span class="sd${cls}">${seed}</span></div>
     <span class="st">${how}${mv}<br>Projected ${w}–${l} · WAB ${(c.wab>0?'+':'')+c.wab.toFixed(1)}${t.net?' · NET '+t.net:''} · ${left} game${left===1?'':'s'} left</span>`;
 }
 const sel = document.getElementById('myteam');
@@ -261,6 +298,18 @@ sel.onchange = ()=>{ my = sel.value || null; X.saveMyTeam(my); renderMine(); ren
 
 document.getElementById('reset').onclick = ()=>{ if (!Object.keys(picks).length) return; picks = {}; X.savePicks(picks); cur = X.project(picks); renderAll(); };
 
+const pq = document.getElementById('pq');
+document.getElementById('pq-list').innerHTML = [...new Set(X.TEAMS.map(t=>t.confName))].sort().concat(X.TEAMS.map(t=>t.name).sort()).map(v=>`<option value="${esc(v)}">`).join('');
+let qt = null;
+pq.addEventListener('input', ()=>{ clearTimeout(qt); qt = setTimeout(()=>{ setQuery(pq.value); renderDays(); renderList(); }, 120); });
+document.getElementById('pq-clear').onclick = ()=>{ setQuery(''); renderDays(); renderList(); pq.focus(); };
+document.getElementById('qnote').addEventListener('click', e=>{
+  if (e.target.id==='favs') shown.forEach(g=>{ if (!picks[g.id]) picks[g.id] = winProb(g.h,g.a,g.neutral)>=.5?'h':'a'; });
+  else if (e.target.id==='unpick') shown.forEach(g=>{ delete picks[g.id]; });
+  else return;
+  X.savePicks(picks); cur = X.project(picks); renderList(); renderField(); renderDays();
+});
+if (hp.get('q')) setQuery(hp.get('q'));
 const n = document.getElementById('notice');
 if (dropped) { n.hidden = false; n.textContent = `${dropped} of your picked game${dropped===1?' has':'s have'} been played since your last visit. The real result${dropped===1?' replaced your pick':'s replaced your picks'}.`; }
 

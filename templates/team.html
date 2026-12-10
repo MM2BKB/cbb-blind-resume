@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams · Full Court</title>
+<meta name="description" content="Every Division I team's resume, projected NCAA tournament seed, and the games left that can move it.">
+{{FONTS}}
+<link rel="stylesheet" href="assets/fc.css">
+<style>
+/* team hero */
+.hero{background:#1C1C1C;color:#F4F1EA}
+.hero .in{max-width:1280px;margin:0 auto;padding:40px 32px;display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.hero .logo{width:120px;height:120px;font-size:40px}
+.hero .who{flex:1 1 420px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.hero .kick{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#BDBDBD}
+.hero h1{margin:0;font-size:72px;overflow-wrap:break-word}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px}
+.hero .pills span{border:1.5px solid #6B6B6B;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.follow{border:0;border-radius:999px;padding:6px 14px;min-height:36px;font:600 14px var(--body);cursor:pointer;background:#F4F1EA;color:#121212}
+.follow[aria-pressed=true]{background:var(--accent)}
+.seedbox{flex:0 1 300px;background:var(--accent);color:#121212;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.seedbox.out{background:#2E2E2E;color:#F4F1EA}
+.seedbox .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.seedbox .v{font-family:var(--display);font-weight:800;font-size:64px;line-height:1}
+.seedbox .s{font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.tile span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile b{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1}
+.tile small{font-size:12px;color:var(--muted)}
+.cols{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.colmain{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.colside{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.sub{font-size:14px;color:var(--ink2);margin:-4px 0 0}
+.ng{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.ng .info{flex:1 1 260px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ng .when{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ng .when .q1{color:var(--accent-text)}
+.ng .opp{font-size:17px;font-weight:600}
+.ng .opp a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ng .opp small{font-size:13px;color:var(--muted);font-weight:500}
+.ng .imp{font-size:13px;color:var(--ink2)}
+.ng .imp .w{color:var(--good);font-weight:700}.ng .imp .l{color:var(--bad);font-weight:700}
+.ng .btns{display:flex;gap:8px}
+.wl{border:1.5px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;min-width:76px;font:600 14px var(--body);cursor:pointer;background:var(--card);color:var(--ink)}
+.wl:hover{border-color:var(--ink)}
+.wl.win[aria-pressed=true]{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.wl.loss[aria-pressed=true]{background:#B5420A;border-color:#B5420A;color:#fff}
+.swing{display:inline-block;margin-left:6px;background:var(--accent);color:#121212;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.panel .sechead h2{font-size:30px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:2px solid var(--ink)}
+td{padding:9px 6px;border-bottom:1px solid var(--line2);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--chip);font-weight:700}
+td a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.res{font-weight:700}.res.W{color:var(--good)}.res.L{color:var(--bad)}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;overflow-x:auto}
+.ab{font-size:11px;font-weight:700;color:var(--accent-text);text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
+
+/* index */
+.idx-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.idx-top h1{margin:0;font-size:56px}
+.idx-top p{margin:6px 0 0;color:var(--ink2);max-width:600px;line-height:1.5}
+.search{display:flex;flex-direction:column;gap:6px;flex:0 1 420px;width:100%}
+.search label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.search input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:500 16px var(--body);background:var(--card);color:var(--ink)}
+.search input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+.confs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;align-items:start}
+.conf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.conf h2{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:28px;text-transform:uppercase;border-bottom:3px solid var(--ink);padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.conf h2 small{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted);text-transform:none}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 66px;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line2);font-size:14px}
+.tr:last-child{border-bottom:0}
+.tr.h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:0}
+.tr a{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .n{text-align:right;font-variant-numeric:tabular-nums}
+.tr .sd{text-align:right;font-weight:700;color:var(--accent-text)}
+@media (max-width:640px){
+  .hero .in{padding:28px 16px;gap:20px}
+  .hero .logo{width:72px;height:72px;font-size:26px}
+  .hero h1{font-size:48px}
+  .seedbox{flex:1 1 100%}
+  .seedbox .v{font-size:48px}
+  .idx-top h1{font-size:44px}
+  .confs{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+{{HEADER}}
+<div id="app"></div>
+
+<footer class="fc-foot"><div class="in">
+  <span class="brand">Full Court</span>
+  <span>Ratings: <a href="https://barttorvik.com">barttorvik.com</a> · Scores and schedule: ESPN · NET and quads: NCAA · Updated {{UPDATED}}</span>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="assets/fc.js"></script>
+<script>
+(function(){
+const X = window.FCX, {BY, esc, fmtDay, fmtTime, winProb, teamUrl} = X;
+const app = document.getElementById('app');
+const name = new URLSearchParams(location.search).get('t');
+const T = name && BY[name];
+let picks = X.loadPicks();
+Object.keys(picks).forEach(id=>{ if (!X.UPCOMING.some(g=>g.id===id)) delete picks[id]; });
+
+const seedLabel = (r, cut)=>!r ? '—' : r.inField ? r.seed+' seed'+(r.or?' (OR)':'') : (r.alRank-cut<=4 ? 'First 4 out' : 'Out');
+const link = (n)=>BY[n]?`<a href="${teamUrl(n)}">${esc(n)}</a>`:esc(n);
+
+/* ---------------- team index */
+if (!T) {
+  document.title = 'Teams · Full Court';
+  const pr = X.project(picks);
+  const confs = {};
+  X.TEAMS.forEach(t=>(confs[t.conf]=confs[t.conf]||[]).push(t));
+  const order = Object.keys(confs).sort((a,b)=>Math.max(...confs[b].map(t=>t.em))-Math.max(...confs[a].map(t=>t.em)));
+  app.innerHTML = `<main class="wrap" style="gap:28px">
+    <section class="idx-top">
+      <div><h1 class="disp">Teams</h1><p>Every Division I team by conference, with its NET rank and projected seed. Open a team for its full resume and the games that can move it.${name?` <b>No team named “${esc(name)}” was found.</b>`:''}</p></div>
+      <div class="search"><label for="q">Search teams or conferences</label><input id="q" type="search" placeholder="Try “Duke” or “Big Ten”" autocomplete="off"></div>
+    </section>
+    <div class="confs" id="confs"></div></main>`;
+  const draw = (q)=>{
+    q = (q||'').trim().toLowerCase();
+    let html = '';
+    order.forEach(c=>{
+      const list = confs[c].slice().sort((a,b)=>(pr.byName[a.name].overall)-(pr.byName[b.name].overall));
+      const cn = X.CONF[c]||c, confHit = q && (cn.toLowerCase().includes(q) || c.toLowerCase()===q);
+      const shown = !q || confHit ? list : list.filter(t=>t.name.toLowerCase().includes(q));
+      if (!shown.length) return;
+      html += `<section class="conf" aria-label="${esc(cn)}"><h2>${esc(cn)} <small>${shown.length} team${shown.length===1?'':'s'}</small></h2>
+        <div class="tr h"><span>Team</span><span class="n">Record</span><span class="n">NET</span><span class="n">Proj.</span></div>
+        ${shown.map(t=>{ const r = pr.byName[t.name]; return `<div class="tr"><a href="${teamUrl(t.name)}">${esc(t.name)}</a><span class="n">${t.w}–${t.l}</span><span class="n">${t.net||'—'}</span><span class="sd">${r.inField?r.seed+(r.auto?'*':''):''}</span></div>`; }).join('')}</section>`;
+    });
+    document.getElementById('confs').innerHTML = html || '<div class="empty" style="grid-column:1/-1">No teams or conferences match that search.</div>';
+  };
+  const qi = document.getElementById('q');
+  qi.addEventListener('input', ()=>draw(qi.value));
+  draw('');
+  app.insertAdjacentHTML('beforeend','<p class="hint" style="max-width:1280px;margin:-40px auto 48px;padding:0 32px">Proj. is the projected seed with your current picks. * marks the projected automatic bid.</p>');
+  return;
+}
+
+/* ---------------- one team */
+document.title = T.name + ' · Full Court';
+const left = X.UPCOMING.filter(g=>g.h===T||g.a===T);
+let logoSrc = '';
+((X.D.today||{}).games||[]).forEach(g=>{ if (g.home===T.name && g.hlogo) logoSrc = g.hlogo; if (g.away===T.name && g.alogo) logoSrc = g.alogo; });
+if (!logoSrc && X.D.poll) (X.D.poll.ranks||[]).forEach(r=>{ if (r.team===T.name && r.logo) logoSrc = r.logo; });
+
+function render(){
+  const base = X.project({}), pr = X.project(picks), me = pr.byName[T.name], b0 = base.byName[T.name];
+  const played = X.PLAYED_BY[T.name] || [];
+  const conf = X.CONF_SO_FAR[T.name] || [0,0];
+  const ap = X.AP[T.name];
+  const myTeam = X.loadMyTeam()===T.name;
+  // seed box
+  let how;
+  if (me.inField) how = (me.auto ? 'Auto bid · projected '+T.confName+' leader' : 'At-large') + (me.or ? ' · Opening Round' : '');
+  else how = me.alRank-pr.cut<=4 ? 'First four out' : (me.alRank-pr.cut)+' spots from the field';
+  if (b0.inField && me.inField && b0.seed!==me.seed) how += ` · ${b0.seed>me.seed?'▲':'▼'} ${Math.abs(b0.seed-me.seed)} from your picks`;
+  else if (!b0.inField && me.inField) how += ' · into the field from your picks';
+  else if (b0.inField && !me.inField) how += ' · out of the field from your picks';
+  // last 10
+  const l10 = played.slice(0,10), l10w = l10.filter(g=>g.us>g.them).length;
+  const q = T.quad ? T.quad.map(x=>x?x.replace('-','–'):'—') : ['—','—','—','—'];
+  const tiles = [
+    ['NET', T.net?'#'+T.net:'—', 'NCAA ranking'],
+    ['Torvik', '#'+T.trk, 'Efficiency rank'],
+    ['WAB', (T.wab>0?'+':'')+T.wab.toFixed(1), 'Wins above bubble'],
+    ['Quad 1', q[0], ''], ['Quad 2', q[1], ''], ['Quad 3', q[2], ''], ['Quad 4', q[3], ''],
+    ['Last 10', l10.length?l10w+'–'+(l10.length-l10w):'—', ''],
+    ['Projected', Math.round(me.w)+'–'+Math.round(me.l), 'Final record']
+  ];
+  // games that move the needle: the seed with a win and with a loss, given your other picks
+  const rows = left.map(g=>{
+    const side = g.h===T?'h':'a', other = side==='h'?'a':'h', opp = side==='h'?g.a:g.h;
+    const pw = Object.assign({}, picks, {[g.id]:side}), pl = Object.assign({}, picks, {[g.id]:other});
+    const rw = X.project(pw).byName[T.name], rl = X.project(pl).byName[T.name];
+    const val = r=>r.inField ? r.seed : 17 + (r.alRank-pr.cut)/4;
+    const p = side==='h'?winProb(g.h,g.a,g.neutral):1-winProb(g.h,g.a,g.neutral);
+    const where = g.neutral?'neutral':side==='h'?'home':'away';
+    return {g, side, other, opp, rw, rl, swing: val(rl)-val(rw), p, quad:X.quadOf(opp.net, where), where};
+  });
+  const bigSet = new Set(rows.slice().sort((a,b)=>b.swing-a.swing).filter(r=>r.swing>=1.5).slice(0,3).map(r=>r.g.id));
+  const oppSeed = (o)=>{ const r = pr.byName[o.name]; return r && r.inField ? ' · '+r.seed+' seed' : ''; };
+  const gameRows = rows.map(r=>{
+    const pk = picks[r.g.id], ft = fmtTime(r.g.start), when = fmtDay(r.g.date) + (ft?' · '+ft+' ET':' · Time TBA');
+    return `<article class="ng"><div class="info">
+      <span class="when">${esc(when)} · <span class="${r.quad===1?'q1':''}">Quad ${r.quad}</span>${r.g.tv?' · '+esc(r.g.tv):''}${bigSet.has(r.g.id)?'<span class="swing">Big swing</span>':''}</span>
+      <span class="opp">${r.where==='home'?'vs':r.where==='away'?'at':'vs'} ${link(r.opp.name)} <small>${X.rankTag(r.opp.name)?X.rankTag(r.opp.name)+' · ':''}${r.opp.w}–${r.opp.l}${r.opp.net?' · NET '+r.opp.net:''}${oppSeed(r.opp)}${r.where==='neutral'?' · neutral':''}</small></span>
+      <span class="imp"><span class="w">Win → ${seedLabel(r.rw, pr.cut)}</span> · <span class="l">Loss → ${seedLabel(r.rl, pr.cut)}</span> · ${X.pct(r.p)}% to win</span>
+    </div><div class="btns">
+      <button type="button" class="wl win" aria-pressed="${pk===r.side}" data-g="${r.g.id}" data-s="${r.side}">Win</button>
+      <button type="button" class="wl loss" aria-pressed="${pk===r.other}" data-g="${r.g.id}" data-s="${r.other}">Loss</button>
+    </div></article>`;
+  }).join('');
+  // conference standings
+  const mates = X.TEAMS.filter(t=>t.conf===T.conf).map(t=>({t, so:X.CONF_SO_FAR[t.name], r:pr.byName[t.name]}))
+    .sort((a,b)=>(b.r.cw/Math.max(1,b.r.cw+b.r.cl))-(a.r.cw/Math.max(1,a.r.cw+a.r.cl)) || b.r.score-a.r.score);
+  const standings = mates.map(m=>`<tr class="${m.t===T?'me':''}"><td>${link(m.t.name)}${m.r.auto?'<span class="ab">Auto bid</span>':''}</td><td class="n">${m.so[0]}–${m.so[1]}</td><td class="n">${Math.round(m.r.cw)}–${Math.round(m.r.cl)}</td><td class="n">${m.r.inField?m.r.seed:'—'}</td></tr>`).join('');
+  const results = played.map(g=>{ const o = BY[g.opp], w = g.us>g.them;
+    return `<tr><td>${fmtDay(g.date,{weekday:undefined})}</td><td>${g.home?'vs':'at'} ${link(g.opp)}</td><td class="res ${w?'W':'L'}">${w?'W':'L'} ${g.us}–${g.them}</td><td class="n">${o&&o.net?o.net:'—'}</td></tr>`; }).join('');
+
+  app.innerHTML = `<section class="hero"><div class="in">
+      <div class="logo">${logoSrc?`<img src="${esc(logoSrc)}" alt="" onerror="this.replaceWith(document.createTextNode('${X.initials(T.name)}'))">`:X.initials(T.name)}</div>
+      <div class="who">
+        <span class="kick">${esc(T.confName)}${ap?' · AP #'+ap:''}</span>
+        <h1 class="disp">${esc(T.name)}</h1>
+        <div class="pills"><span>${T.w}–${T.l} overall</span><span>${conf[0]}–${conf[1]} conference</span>
+          <button type="button" class="follow" id="follow" aria-pressed="${myTeam}">${myTeam?'★ Your team':'☆ Make my team'}</button></div>
+      </div>
+      <div class="seedbox${me.inField?'':' out'}"><span class="k">Your projected seed</span><span class="v">${me.inField?me.seed+' seed':'Out'}</span><span class="s">${esc(how)}</span></div>
+    </div></section>
+    <main class="wrap" style="gap:40px">
+      <section aria-labelledby="resh" style="display:flex;flex-direction:column;gap:16px">
+        <div class="sechead"><h2 id="resh">Committee resume</h2><span class="note">${T.quad?'Quad records from the NCAA NET':''}</span></div>
+        <div class="tiles">${tiles.map(x=>`<div class="tile"><span>${x[0]}</span><b>${esc(x[1])}</b>${x[2]?`<small>${x[2]}</small>`:''}</div>`).join('')}</div>
+      </section>
+      <div class="cols">
+        <section class="colmain" aria-labelledby="needh">
+          <div class="sechead"><h2 id="needh">Games that move the needle</h2><a class="more" href="projections.html">All games →</a></div>
+          <p class="sub">The seed ${esc(T.name)} would get with a win or a loss, given your other picks. Pick right here.</p>
+          ${gameRows || '<div class="empty">No games left before Selection Sunday.</div>'}
+          <div class="sechead" style="margin-top:24px"><h2>Results so far</h2><span class="note">${played.length} games</span></div>
+          ${played.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th class="n">Opp. NET</th></tr></thead><tbody>${results}</tbody></table></div>`:'<div class="empty">No final scores yet.</div>'}
+        </section>
+        <aside class="colside">
+          <div class="panel">
+            <div class="sechead"><h2>${esc(T.confName)}</h2></div>
+            <p class="hint" style="margin-top:-4px">Conference record so far, projected final conference record, and projected seed.</p>
+            <table><thead><tr><th>Team</th><th class="n">Now</th><th class="n">Proj.</th><th class="n">Seed</th></tr></thead><tbody>${standings}</tbody></table>
+          </div>
+          <p class="hint">Seeds come from the same projection as the Projections page: each team's Wins Above Bubble so far plus every game left (your pick or the odds), blended 65/35 with efficiency.</p>
+        </aside>
+      </div>
+    </main>`;
+  document.getElementById('follow').onclick = ()=>{ X.saveMyTeam(myTeam?null:T.name); render(); };
+}
+app.addEventListener('click', e=>{
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const id = b.dataset.g, s = b.dataset.s;
+  if (picks[id]===s) delete picks[id]; else picks[id]=s;
+  X.savePicks(picks); const y = window.scrollY; render(); window.scrollTo(0,y);
+  const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
+});
+render();
+})();
+</script>
+</body>
+</html>

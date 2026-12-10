@@ -25,7 +25,8 @@ const etDay = (d)=>{ const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'
 const todayET = ()=>etDay(new Date());
 const addDays = (iso,n)=>{ const d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
 const fmtTime = (iso)=>{ if(!iso) return ''; const d=new Date(iso.length===17?iso.replace('Z',':00Z'):iso); if(isNaN(d)) return '';
-  return new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(d); };
+  const s = new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(d);
+  return s==='12:00 AM' ? '' : s; };   // ESPN lists games with no time yet at midnight Eastern
 const fmtDay = (iso,opts)=>new Intl.DateTimeFormat('en-US',Object.assign({timeZone:'UTC',weekday:'short',month:'short',day:'numeric'},opts||{})).format(new Date(iso+'T12:00:00Z'));
 const esc = (s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -138,11 +139,27 @@ function savePicks(p){ try{ localStorage.setItem(PKEY, JSON.stringify(p)); }catc
 function loadMyTeam(){ try{ const n=localStorage.getItem(TKEY); return BY[n]?n:null; }catch(e){ return null; } }
 function saveMyTeam(n){ try{ n?localStorage.setItem(TKEY,n):localStorage.removeItem(TKEY); }catch(e){} }
 
+/* ---------------- quads (NCAA): by opponent NET and where the game is played */
+function quadOf(oppNet, where){ // where: 'home' | 'away' | 'neutral'
+  if (!oppNet) return 4;
+  const cut = where==='home'?[30,75,160]:where==='away'?[75,135,240]:[50,100,200];
+  return oppNet<=cut[0]?1:oppNet<=cut[1]?2:oppNet<=cut[2]?3:4;
+}
+/* every final score by team: {date, opp, us, them, home} newest first */
+const PLAYED_BY = {};
+TEAMS.forEach(t=>PLAYED_BY[t.name]=[]);
+(D.played||[]).forEach(([date,a,b,as,bs])=>{
+  if (PLAYED_BY[a]) PLAYED_BY[a].push({date, opp:b, us:as, them:bs, home:true});
+  if (PLAYED_BY[b]) PLAYED_BY[b].push({date, opp:a, us:bs, them:as, home:false});
+});
+Object.values(PLAYED_BY).forEach(l=>l.sort((x,y)=>x.date<y.date?1:-1));
+const teamUrl = (name)=>'team.html?t='+encodeURIComponent(name);
+
 /* ---------------- labels */
 const rankTag = (name)=>{ if (hasPoll) return AP[name]?'#'+AP[name]:''; const t=BY[name]; return t&&t.net&&t.net<=25?'#'+t.net:''; };
 const record = (name)=>{ const t=BY[name]; return t?t.w+'–'+t.l:''; };
 const initials = (name)=>String(name).replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 
 window.FCX = {D, TEAMS, BY, AP, hasPoll, CONF, todayET, addDays, fmtTime, fmtDay, esc, winProb, margin, UPCOMING, project,
-  pct, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
+  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
 })();

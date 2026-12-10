@@ -241,7 +241,7 @@ function renderFeatured(){
   document.getElementById('feat-sched').href = 'projections.html#d='+g.date;
   const mid = g.state==='pre' ? `<span class="vs">VS</span>` : `<span class="vs" style="font-size:22px">${g.state==='in'?'LIVE':'FINAL'}</span>`;
   const team = (side)=>{ const nm = side==='h'?g.home:g.away; const r = rk(g,side);
-    return `<div class="tm">${logo(g,side)}<span class="nm">${esc(nm)}</span>${g.state!=='pre'?`<span class="score num">${sc(g,side)}</span>`:''}<span class="sub">${r?r+' · ':''}${esc(rec(g,side))}</span></div>`; };
+    return `<div class="tm">${logo(g,side)}<span class="nm">${BY[nm]?`<a href="${X.teamUrl(nm)}" style="color:inherit">${esc(nm)}</a>`:esc(nm)}</span>${g.state!=='pre'?`<span class="score num">${sc(g,side)}</span>`:''}<span class="sub">${r?r+' · ':''}${esc(rec(g,side))}</span></div>`; };
   const awayP = Math.round((1-pH)*100), homeP = 100-awayP;
   const conf = H.conf===A.conf ? esc(H.confName)+' matchup' : (g.neutral?'Neutral site':'Non-conference');
   const place = [g.venue, g.city].filter(Boolean).map(esc).join(', ');
@@ -293,7 +293,7 @@ function renderTop25(){
   el.innerHTML = rows.slice(0,n).map(r=>{
     let mv = '';
     if (r.prev!==undefined) { if (!r.prev) mv = '<span class="mv" style="color:var(--blue)">NEW</span>'; else if (r.prev>r.rank) mv = `<span class="mv" style="color:var(--blue)">▲ ${r.prev-r.rank}</span>`; else if (r.prev<r.rank) mv = `<span class="mv" style="color:var(--bad)">▼ ${r.rank-r.prev}</span>`; }
-    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b>${esc(r.name)}</b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
+    return `<div class="t25r"><span class="rk">${r.rank}</span><span class="nm"><b><a href="${X.teamUrl(r.name)}">${esc(r.name)}</a></b><span>${esc(r.conf)}</span></span><span class="rc">${esc(r.rec)}${mv}</span></div>`;
   }).join('');
   more.textContent = t25All ? 'Show top 10' : 'Show 11–25';
 }
@@ -302,7 +302,7 @@ document.getElementById('t25-more').onclick = ()=>{ t25All=!t25All; renderTop25(
 function renderMore(){
   const pr = X.project(X.loadPicks());
   const ones = (pr.lines[0]||[]).map(e=>e.teams[0]);
-  document.getElementById('ones').innerHTML = ones.map(r=>`<div><b>${esc(r.t.name)}</b><span>1 seed · ${esc(r.t.confName)}</span></div>`).join('');
+  document.getElementById('ones').innerHTML = ones.map(r=>`<div><b><a href="${X.teamUrl(r.t.name)}">${esc(r.t.name)}</a></b><span>1 seed · ${esc(r.t.confName)}</span></div>`).join('');
   const li = pr.lastIn.map(r=>esc(r.t.name)).join(', '), fo = pr.firstOut.map(r=>esc(r.t.name)).join(', ');
   const n = Object.keys(X.loadPicks()).length;
   document.getElementById('bub').innerHTML = `<b>Last four in:</b> ${li}<br><b>First four out:</b> ${fo}<br><span class="muted" style="font-size:13px">${n?`Your projection, with ${n} pick${n===1?'':'s'}.`:'Projection before any picks.'}</span>`;
