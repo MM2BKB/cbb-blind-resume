@@ -1,366 +1,366 @@
 rank,team,q1,q2,q3,q4
-1,Illinois,3-1,0-0,3-0,3-0
+1,Illinois,3-1,0-0,4-0,3-0
 2,Houston,3-0,3-0,1-0,4-0
-3,Vanderbilt,3-0,2-0,1-0,4-0
-4,Kansas,3-1,0-0,3-0,3-0
-5,Texas,3-0,1-0,0-0,6-0
-6,Utah St.,3-1,0-0,0-0,6-0
-7,Indiana,1-0,4-0,2-0,4-0
+3,Vanderbilt,3-0,1-0,2-0,5-0
+4,Utah St.,3-1,0-0,0-0,7-0
+5,Texas,4-0,0-0,1-0,6-0
+6,Kansas,3-2,0-0,3-0,3-0
+7,Arizona,3-2,1-0,2-0,3-0
 8,West Virginia,2-2,2-0,0-0,4-0
-9,St. John's,2-1,2-0,2-0,4-0
-10,Arizona,3-2,1-0,1-0,3-0
-11,Florida,4-2,0-0,0-0,4-0
-12,UCLA,2-1,2-0,2-0,3-0
-13,Texas Tech,2-1,1-0,0-0,5-0
-14,Duke,2-2,1-0,1-0,4-0
-15,USC,4-1,1-0,1-0,4-0
-16,Miami FL,0-2,3-0,0-0,6-0
-17,Oklahoma St.,0-2,3-0,2-0,3-0
-18,Virginia,1-0,3-1,1-0,5-0
-19,Mississippi,2-1,0-0,3-0,3-0
-20,LSU,2-0,2-0,0-0,6-0
-21,Texas A&M,3-0,0-1,1-0,5-0
-22,Nebraska,1-0,3-1,1-0,4-0
-23,Marquette,0-4,0-0,2-0,5-0
-24,Connecticut,0-3,2-0,0-0,4-0
-25,Auburn,0-3,0-0,3-0,3-0
-26,Cincinnati,0-0,4-1,0-0,5-0
-27,TCU,3-1,0-1,0-0,5-0
-28,Gonzaga,1-2,1-1,2-0,2-0
-29,Michigan St.,1-1,3-0,0-0,5-0
-30,Iowa St.,2-1,0-2,1-0,4-0
-31,San Diego St.,0-2,1-0,4-0,3-0
-32,Minnesota,2-2,0-1,0-0,5-0
-33,BYU,0-2,2-0,3-0,3-0
-34,Louisville,2-2,2-1,0-0,3-0
-35,Pittsburgh,1-1,2-0,3-0,4-0
-36,Iowa,1-2,1-2,0-0,4-0
-37,Baylor,0-3,2-0,0-0,5-0
-38,Notre Dame,2-3,1-0,0-0,6-0
-39,Wichita St.,1-1,2-0,2-1,3-0
-40,Oregon St.,0-0,2-0,1-0,8-0
-41,Saint Mary's,1-2,1-1,2-0,4-0
-42,Texas St.,0-1,0-0,4-0,7-0
-43,N.C. State,0-1,2-1,1-0,6-0
-44,Rutgers,0-3,1-0,1-0,4-0
-45,South Carolina,1-1,1-0,2-0,4-0
-46,Mississippi St.,0-0,2-2,1-1,4-0
-47,SMU,1-2,0-0,2-0,6-0
-48,Kentucky,1-2,0-1,2-0,4-0
-49,Seton Hall,1-1,1-0,3-0,4-0
-50,Missouri,1-1,0-2,1-0,5-0
-51,DePaul,0-1,1-1,2-0,5-0
-52,High Point,1-0,0-0,4-0,5-0
-53,Creighton,3-2,1-0,0-1,3-0
-54,Tennessee,2-2,1-1,2-0,3-0
-55,Syracuse,0-2,1-0,1-0,5-0
-56,Grand Canyon,1-1,2-0,1-0,6-0
-57,Virginia Tech,1-3,0-0,3-0,4-0
-58,Xavier,2-2,0-1,0-0,6-0
-59,Alabama,0-4,1-0,3-0,2-0
-60,Florida St.,0-2,0-0,2-0,6-0
-61,Arkansas,0-3,1-0,2-0,4-0
-62,New Mexico,1-1,0-1,0-0,5-0
-63,Wake Forest,1-2,0-1,1-0,6-0
-64,Murray St.,0-1,0-0,2-0,8-0
-65,Ohio St.,1-3,0-0,1-1,4-0
-66,Nevada,1-1,1-0,1-1,4-0
-67,UC Santa Barbara,0-0,1-0,1-1,4-0
-68,California,1-3,0-0,1-0,5-0
-69,Oregon,0-5,0-0,1-0,3-0
-70,Memphis,1-2,2-1,3-1,1-0
-71,Saint Louis,1-1,0-3,1-0,4-0
-72,Michigan,2-3,0-2,2-0,2-0
-73,Wyoming,0-0,0-2,4-1,3-0
+9,Duke,2-2,1-0,1-0,4-0
+10,Texas Tech,2-1,1-0,0-0,5-0
+11,Indiana,2-0,3-0,3-0,4-0
+12,UCLA,2-1,0-0,4-0,3-0
+13,USC,2-1,3-0,1-0,4-0
+14,Miami FL,1-3,2-0,0-0,6-0
+15,Florida,4-2,0-0,1-0,4-0
+16,St. John's,2-2,2-0,2-0,4-0
+17,Connecticut,1-3,2-0,0-0,4-0
+18,Mississippi,2-1,0-0,3-0,4-0
+19,Virginia,1-0,3-1,1-0,5-0
+20,Nebraska,1-0,5-1,0-0,4-0
+21,LSU,2-0,2-0,1-0,5-0
+22,Texas A&M,3-0,1-1,1-0,5-0
+23,Marquette,0-3,1-1,2-0,5-0
+24,Oklahoma St.,0-2,3-1,2-0,3-0
+25,BYU,0-2,2-0,4-0,3-0
+26,TCU,3-1,0-1,1-0,5-0
+27,Michigan St.,1-1,3-0,0-0,6-0
+28,Auburn,0-3,0-0,3-0,3-0
+29,Cincinnati,0-0,4-1,0-0,5-0
+30,Gonzaga,1-3,1-1,2-0,2-0
+31,Iowa St.,2-1,0-2,1-0,4-0
+32,San Diego St.,0-2,2-0,3-0,3-0
+33,Pittsburgh,1-1,3-0,2-0,4-0
+34,Minnesota,2-3,0-1,0-0,5-0
+35,Iowa,1-1,1-3,0-0,4-0
+36,Louisville,2-2,2-2,0-0,3-0
+37,High Point,1-0,0-0,6-0,4-0
+38,Baylor,1-3,0-0,1-0,5-0
+39,Wichita St.,1-1,2-0,1-1,4-0
+40,Notre Dame,1-3,3-0,0-0,6-0
+41,Seton Hall,2-1,2-0,2-0,4-0
+42,Oregon St.,0-0,1-0,2-0,8-0
+43,Texas St.,0-1,0-0,4-0,7-0
+44,SMU,2-2,0-0,1-0,7-0
+45,Alabama,1-4,1-0,2-0,3-0
+46,N.C. State,1-1,1-1,0-0,7-0
+47,Saint Mary's,1-3,1-1,3-0,3-0
+48,Kentucky,1-2,1-1,2-0,4-0
+49,Murray St.,0-1,2-0,3-0,6-0
+50,Syracuse,0-2,1-0,0-0,7-0
+51,Creighton,4-2,1-0,0-1,3-0
+52,South Carolina,1-1,1-0,1-0,6-0
+53,DePaul,0-2,1-1,2-0,5-0
+54,Missouri,1-2,0-2,0-0,6-0
+55,Tennessee,2-2,2-1,1-0,3-0
+56,Mississippi St.,0-1,1-2,2-1,4-0
+57,New Mexico,1-1,1-1,0-0,5-0
+58,Rutgers,0-3,1-1,1-0,4-0
+59,Arkansas,0-3,1-0,1-0,5-0
+60,Virginia Tech,1-3,0-0,3-0,4-0
+61,Grand Canyon,0-1,3-0,1-0,6-0
+62,Xavier,1-2,1-1,0-0,7-0
+63,Nevada,1-1,1-0,3-0,3-1
+64,Ohio St.,1-4,0-0,1-1,4-0
+65,Wake Forest,0-2,1-1,1-0,6-0
+66,George Washington,0-0,1-1,0-0,8-1
+67,Providence,0-3,1-1,2-0,5-0
+68,Florida St.,0-3,0-0,1-0,7-0
+69,UC Santa Barbara,0-0,1-0,2-1,4-0
+70,Saint Louis,0-1,3-3,0-0,4-0
+71,California,1-3,0-0,1-0,6-0
+72,Wyoming,0-0,0-2,4-1,3-0
+73,Michigan,2-3,0-2,3-0,2-0
 74,Georgia,0-2,1-1,2-0,4-0
-75,George Washington,0-0,0-1,1-0,7-1
-76,Tennessee Tech,0-2,0-0,3-0,4-0
-77,VCU,0-1,1-1,2-0,4-0
-78,Arizona St.,0-2,0-0,1-0,7-0
-79,Providence,0-3,1-1,1-0,5-0
-80,Colorado,0-1,0-2,3-0,2-1
-81,Wright St.,0-0,0-1,4-2,2-0
-82,Davidson,0-0,0-0,3-1,6-1
-83,Boston College,0-2,1-0,1-0,7-0
-84,North Carolina,0-1,1-2,2-0,3-0
-85,Villanova,0-3,1-0,2-0,4-0
-86,Purdue,0-2,2-2,2-1,2-1
-87,Butler,0-1,0-3,0-0,6-0
-88,UCF,0-1,1-2,0-0,6-0
-89,Santa Clara,0-1,1-1,4-1,3-0
-90,South Florida,0-1,1-1,1-1,5-0
-91,Miami OH,0-0,1-0,2-1,3-0
-92,St. Bonaventure,0-0,1-1,3-0,4-1
-93,Tulsa,0-2,0-0,3-1,2-0
-94,Georgetown,0-2,0-0,2-0,6-0
-95,San Diego,0-2,0-1,2-0,6-0
-96,George Mason,0-1,0-0,1-0,7-1
-97,Western Kentucky,0-1,1-2,1-1,2-0
-98,Rhode Island,0-0,0-0,2-1,6-0
-99,Charlotte,0-1,1-0,0-1,7-0
-100,Seattle,0-0,0-0,3-2,4-1
-101,Northern Illinois,0-1,1-1,3-0,3-1
-102,UNLV,0-4,0-0,3-0,3-0
-103,Old Dominion,0-2,0-0,2-0,5-0
-104,Maryland,1-3,0-3,0-0,4-0
-105,Wisconsin,0-2,0-1,2-1,4-0
-106,Stanford,0-1,0-3,2-0,5-0
-107,Penn St.,1-2,0-1,0-0,6-0
-108,Boise St.,0-2,0-0,2-1,4-0
-109,Oklahoma,0-1,1-2,0-0,5-1
-110,Loyola Chicago,0-0,1-2,2-1,2-1
-111,Cal St. Fullerton,0-2,1-0,0-0,4-1
-112,Sam Houston St.,0-3,1-1,1-1,1-0
-113,Illinois St.,0-1,1-2,0-0,3-2
-114,James Madison,0-1,1-0,3-2,2-1
-115,Saint Joseph's,0-0,1-1,1-1,5-0
-116,Tennessee Martin,0-1,0-0,3-1,2-2
-117,Colorado St.,0-1,1-2,3-1,4-0
-118,Stephen F. Austin,0-1,0-0,1-1,5-0
-119,UNC Wilmington,0-0,0-0,5-0,3-1
-120,Central Arkansas,0-4,0-0,1-0,2-0
-121,Rice,0-0,1-1,5-1,1-1
-122,Richmond,0-1,0-2,2-1,4-0
-123,UC Irvine,0-0,1-2,1-1,3-0
-124,Dayton,0-2,1-0,0-3,4-0
-125,Delaware,0-1,0-1,3-2,2-0
-126,Washington,0-2,0-1,2-1,4-0
+75,VCU,0-0,1-2,3-0,4-0
+76,Memphis,1-2,3-1,1-1,2-0
+77,Arizona St.,0-1,1-1,0-0,7-0
+78,North Carolina,0-1,2-2,2-0,3-0
+79,Oregon,0-5,1-0,0-0,4-0
+80,Villanova,0-3,1-0,3-0,4-0
+81,Tennessee Tech,0-3,0-0,2-0,5-0
+82,UCF,0-2,1-2,0-0,6-0
+83,Purdue,0-2,2-3,2-1,2-0
+84,Davidson,0-0,0-0,3-1,7-1
+85,Wright St.,0-0,0-0,4-3,2-0
+86,South Florida,0-1,2-1,1-1,5-0
+87,Colorado,0-2,1-1,2-1,2-1
+88,Boise St.,0-2,0-0,2-1,5-0
+89,George Mason,0-1,0-0,2-0,7-1
+90,Boston College,0-2,1-1,1-0,7-0
+91,Western Kentucky,0-1,1-2,1-1,3-0
+92,Oklahoma,1-1,1-2,0-0,5-1
+93,Butler,0-2,0-3,0-0,6-0
+94,San Diego,0-2,0-1,3-0,5-0
+95,Charlotte,0-1,1-0,0-1,7-0
+96,Santa Clara,0-2,1-2,3-0,4-0
+97,Seattle,0-0,0-0,3-2,4-1
+98,Maryland,1-3,0-3,0-0,4-0
+99,Wisconsin,0-3,0-1,2-1,4-0
+100,Stanford,0-1,0-3,3-0,4-0
+101,Tulsa,0-1,0-1,2-1,4-0
+102,Central Arkansas,0-4,1-0,0-0,3-0
+103,Miami OH,0-1,1-0,2-1,3-0
+104,St. Bonaventure,0-0,1-1,3-1,4-1
+105,Old Dominion,0-2,0-1,2-0,5-0
+106,Georgetown,0-2,0-0,2-1,6-0
+107,Sam Houston St.,0-4,1-1,1-1,1-0
+108,UNC Wilmington,0-0,0-0,5-0,4-1
+109,Loyola Chicago,0-0,1-2,2-1,3-1
+110,Saint Joseph's,0-0,1-1,2-1,4-0
+111,Tennessee Martin,0-1,0-0,4-2,1-1
+112,Northern Illinois,0-1,1-1,3-0,3-2
+113,Richmond,0-1,0-2,3-1,4-0
+114,Illinois St.,0-1,0-2,1-0,3-2
+115,Penn St.,0-3,1-1,0-0,6-0
+116,Colorado St.,0-1,1-2,3-1,4-0
+117,UNLV,0-3,0-1,2-1,4-0
+118,Rhode Island,0-0,1-0,0-2,7-0
+119,James Madison,0-1,1-0,3-2,2-1
+120,Stephen F. Austin,0-1,0-0,2-2,4-0
+121,Furman,0-0,0-0,1-1,7-1
+122,Cal St. Fullerton,0-3,1-0,0-0,4-1
+123,Rice,0-0,1-1,4-1,2-1
+124,Fordham,0-1,0-1,1-0,8-0
+125,Siena,0-2,1-0,1-0,7-1
+126,Akron,0-0,0-1,1-1,3-1
 127,McNeese St.,0-1,0-0,0-1,5-0
-128,Appalachian St.,0-2,1-1,2-1,2-0
-129,Akron,0-0,0-1,1-1,3-1
-130,Fordham,0-1,0-1,0-0,9-0
-131,Furman,0-0,0-0,2-1,5-1
+128,UC Irvine,0-0,1-2,0-1,4-0
+129,Delaware,0-1,0-1,2-2,3-0
+130,Appalachian St.,0-2,1-0,2-2,2-0
+131,Washington,0-2,0-1,1-1,5-0
 132,Montana St.,0-4,0-1,0-1,3-0
-133,Siena,0-2,1-0,2-0,5-1
-134,Kent St.,0-0,1-1,3-1,1-1
-135,Portland St.,0-1,0-2,3-1,2-0
-136,Liberty,0-0,1-2,2-2,1-0
-137,Clemson,0-2,0-0,0-3,5-0
-138,Marshall,0-1,0-1,0-2,5-1
-139,Florida Atlantic,0-0,0-2,2-1,3-0
-140,Utah Valley,1-0,0-0,1-3,3-0
-141,Western Michigan,0-0,0-1,0-2,5-0
-142,Tennessee St.,0-2,0-2,0-0,3-0
-143,North Texas,0-0,0-1,1-2,5-0
-144,Penn,0-1,0-1,2-1,4-1
-145,Arkansas St.,0-1,0-0,2-1,6-0
-146,Colgate,0-2,0-2,1-1,3-0
-147,Princeton,0-0,0-3,2-1,4-0
-148,Samford,0-0,0-2,2-1,2-0
-149,Kansas St.,0-2,2-2,0-0,3-2
-150,San Jose St.,0-0,0-1,2-2,4-1
-151,Bowling Green,0-1,0-1,2-2,3-0
-152,Ohio,0-0,0-1,2-1,3-1
-153,Oral Roberts,0-2,0-2,2-0,1-0
-154,Elon,0-3,0-1,2-0,2-1
-155,Fresno St.,0-0,0-1,1-1,6-1
+133,Portland St.,0-1,0-2,3-1,2-0
+134,Liberty,0-1,0-1,3-2,1-0
+135,Dayton,0-2,1-0,0-4,4-0
+136,Marshall,0-1,0-1,0-2,5-1
+137,Western Michigan,0-0,0-1,0-2,6-0
+138,Stony Brook,0-0,0-0,1-2,5-0
+139,Kent St.,0-0,1-1,2-1,3-1
+140,Tennessee St.,0-3,0-1,0-0,3-0
+141,Penn,0-1,0-1,1-1,5-1
+142,Clemson,0-3,0-0,0-3,5-0
+143,Hawaii,0-0,0-1,2-1,3-1
+144,Pacific,0-1,0-1,0-1,6-1
+145,North Texas,0-0,0-2,1-1,5-0
+146,Florida Atlantic,0-0,0-3,2-1,3-0
+147,Kansas St.,0-3,2-1,0-0,3-2
+148,Louisiana Tech,0-2,0-1,2-0,4-1
+149,Washington St.,0-3,1-0,2-3,1-2
+150,Southern Illinois,0-0,0-0,2-5,3-0
+151,Boston University,0-0,0-2,0-2,7-0
+152,San Francisco,0-1,0-1,1-2,6-0
+153,Valparaiso,0-0,1-1,0-2,4-1
+154,Towson,0-0,0-1,2-3,3-0
+155,Illinois Chicago,0-1,0-0,1-2,5-0
 156,William & Mary,0-2,0-2,2-1,2-0
-157,Texas A&M Corpus Chris,0-3,0-1,0-1,3-0
-158,Evansville,0-2,0-0,1-2,4-0
-159,Towson,0-0,0-1,1-3,4-0
-160,Southern Illinois,0-0,0-0,1-5,3-0
-161,Duquesne,0-0,0-2,0-0,6-1
-162,Belmont,0-0,0-2,3-1,2-1
+157,Ohio,0-0,0-1,1-1,4-1
+158,Bowling Green,0-1,0-0,2-3,3-0
+159,Columbia,0-1,0-0,2-0,5-3
+160,Northwestern,0-2,0-2,3-2,2-0
+161,Evansville,0-1,0-1,1-2,4-0
+162,Arkansas St.,0-1,0-0,2-2,6-0
 163,Lamar,0-1,0-0,0-2,4-2
-164,Kennesaw St.,0-1,0-0,1-1,5-1
-165,Cornell,0-1,0-1,0-1,5-1
-166,Pepperdine,0-0,0-2,0-1,5-1
-167,Columbia,0-1,0-0,2-1,5-2
-168,Northwestern,0-1,0-2,1-1,4-1
-169,Illinois Chicago,0-1,0-1,0-1,5-0
-170,Louisiana Tech,0-2,0-1,1-0,4-1
-171,Stony Brook,0-0,0-0,1-2,4-0
-172,UMass Lowell,0-1,0-2,2-2,4-0
-173,Pacific,0-1,0-1,0-1,5-1
-174,Hawaii,0-0,0-1,2-1,2-1
-175,Cal St. Northridge,0-1,0-0,1-3,2-1
-176,South Dakota St.,0-0,0-0,1-1,4-3
-177,San Francisco,0-1,0-1,0-2,6-0
-178,UTEP,0-0,0-1,2-0,4-2
-179,Valparaiso,0-0,1-1,0-2,3-1
-180,Massachusetts,0-0,0-2,2-1,3-1
-181,Loyola Marymount,0-1,0-0,1-0,4-5
-182,UT Rio Grande Valley,0-1,0-2,0-1,4-0
-183,St. Thomas,0-1,0-1,0-2,5-3
-184,Washington St.,0-3,0-0,2-3,1-2
-185,Chattanooga,0-1,0-1,1-0,3-2
-186,Charleston,0-0,0-1,2-3,2-0
+164,Duquesne,0-1,0-1,1-0,6-1
+165,Kennesaw St.,0-1,0-0,1-2,5-0
+166,Princeton,0-0,0-3,3-1,3-1
+167,Utah Valley,1-0,0-0,1-3,3-1
+168,Belmont,0-0,0-1,3-2,2-1
+169,San Jose St.,0-0,0-1,1-2,6-1
+170,Pepperdine,0-0,0-2,0-1,5-1
+171,Elon,0-3,0-2,2-0,2-1
+172,St. Thomas,0-1,0-1,0-2,6-3
+173,Cornell,0-1,0-1,0-1,5-1
+174,Oral Roberts,0-2,0-2,1-0,3-0
+175,Buffalo,0-1,0-1,1-3,2-0
+176,South Dakota St.,0-0,0-0,2-1,4-3
+177,Cal St. Northridge,0-1,0-0,1-3,3-1
+178,UTEP,0-0,0-1,3-0,3-2
+179,Loyola Marymount,0-1,0-0,1-1,4-4
+180,Massachusetts,0-0,0-2,2-2,3-1
+181,Charleston,0-0,0-1,2-3,2-0
+182,Eastern Michigan,0-1,0-0,1-2,5-1
+183,UT Rio Grande Valley,0-1,0-2,0-1,4-0
+184,Radford,0-2,0-0,2-4,1-0
+185,Temple,0-0,0-0,2-5,2-1
+186,Colgate,0-2,0-2,0-1,4-1
 187,Cal St. Bakersfield,0-0,1-0,0-2,3-2
-188,East Tennessee St.,0-1,0-1,0-1,5-1
-189,Radford,0-2,0-0,2-4,1-0
-190,Boston University,0-0,0-2,1-1,5-1
-191,Toledo,0-1,0-0,2-4,3-0
-192,UT Arlington,0-0,0-2,0-2,4-0
-193,Yale,0-1,1-2,1-2,3-0
-194,Denver,0-1,0-2,1-4,2-1
-195,Middle Tennessee,0-1,0-0,2-2,3-1
+188,Yale,0-1,1-3,1-2,3-0
+189,Fresno St.,0-0,0-1,1-2,6-1
+190,Texas A&M Corpus Chris,0-3,0-2,0-1,3-0
+191,UT Arlington,0-0,0-2,2-1,2-1
+192,Chattanooga,0-1,0-1,1-0,3-2
+193,Denver,0-1,0-2,1-4,2-1
+194,Middle Tennessee,0-1,0-0,1-3,4-0
+195,Georgia Tech,0-3,0-1,0-0,7-1
 196,Western Carolina,0-1,0-3,0-0,2-1
-197,Longwood,0-0,1-3,0-1,4-0
-198,Campbell,0-1,0-2,1-3,3-0
-199,American,0-2,0-2,2-1,3-1
-200,North Carolina A&T,0-0,0-0,0-3,4-0
-201,Houston Christian,0-0,0-1,0-0,5-2
-202,Northern Arizona,0-3,0-1,2-1,0-1
-203,Georgia Tech,0-1,0-2,0-1,7-0
-204,Cal Poly,0-3,0-1,1-1,1-0
-205,Queens,0-5,0-1,1-0,4-1
-206,Portland,0-0,1-1,1-2,2-2
+197,Toledo,0-1,0-0,2-5,3-0
+198,UMass Lowell,0-1,0-2,1-2,5-1
+199,Samford,0-0,0-2,2-1,2-1
+200,American,0-2,0-2,2-1,3-1
+201,Campbell,0-1,0-2,1-3,4-0
+202,Houston Christian,0-0,0-1,0-0,5-2
+203,Northern Arizona,0-3,0-1,2-1,0-1
+204,Portland,0-0,1-1,1-2,2-2
+205,East Tennessee St.,0-1,0-1,0-1,5-2
+206,Queens,0-5,0-1,1-0,4-1
 207,Howard,0-0,1-0,0-5,4-0
-208,Drexel,0-1,0-1,2-1,2-2
-209,Mercer,0-2,0-2,1-1,3-1
-210,Eastern Michigan,0-1,0-0,1-2,4-1
-211,Bellarmine,0-2,0-3,0-1,5-0
-212,UAB,0-0,1-1,0-2,4-2
-213,Buffalo,0-1,0-1,1-3,1-0
-214,Youngstown St.,0-2,1-0,1-2,3-0
-215,Tarleton St.,0-2,0-1,1-0,2-1
-216,Green Bay,0-2,0-0,3-1,1-3
-217,Temple,0-0,0-0,2-5,1-1
-218,Drake,0-1,0-0,0-2,5-2
-219,Grambling St.,0-2,0-0,1-2,2-1
-220,Northeastern,0-1,0-3,1-2,3-1
-221,Utah,0-1,0-1,2-1,2-2
-222,Florida Gulf Coast,0-1,0-2,0-3,2-1
-223,North Alabama,0-2,0-2,0-1,2-0
-224,Long Beach St.,0-1,1-2,1-4,2-0
-225,FIU,0-0,0-0,1-3,4-0
-226,Central Michigan,0-2,0-2,0-2,3-0
-227,La Salle,0-1,0-1,0-1,6-1
-228,UC Riverside,0-0,0-2,1-2,1-1
-229,Georgia St.,0-0,0-1,0-2,3-4
-230,Bethune Cookman,0-5,0-1,0-3,0-0
-231,Hofstra,0-2,0-2,1-2,2-1
-232,South Alabama,0-1,0-1,2-3,4-0
-233,Idaho,0-1,0-2,0-1,2-2
-234,Merrimack,0-1,0-1,1-2,3-3
-235,New Mexico St.,0-4,0-0,0-2,1-2
-236,East Carolina,0-0,0-0,0-4,4-2
-237,UMKC,0-1,0-1,2-0,3-4
-238,Lafayette,0-1,0-3,0-2,3-1
-239,Charleston Southern,0-1,0-2,1-1,3-2
-240,Fairleigh Dickinson,0-1,0-3,0-0,5-0
-241,Northwestern St.,0-4,0-0,1-0,1-2
-242,East Texas A&M,0-2,2-1,1-2,0-1
-243,Milwaukee,0-4,0-2,0-2,1-1
-244,Southern Miss,0-3,0-1,2-0,2-3
-245,Georgia Southern,0-0,0-1,1-1,3-5
-246,Utah Tech,0-3,0-2,0-0,2-1
+208,Youngstown St.,0-3,1-0,1-1,3-1
+209,Tarleton St.,0-2,0-1,1-0,3-1
+210,Mercer,0-2,0-2,1-1,3-1
+211,North Carolina A&T,0-0,0-1,0-3,4-0
+212,Drake,0-1,0-1,0-1,5-2
+213,Drexel,0-1,0-1,1-1,3-2
+214,Northeastern,0-1,0-3,0-2,4-1
+215,Green Bay,0-2,0-0,3-1,1-3
+216,Bellarmine,0-2,0-3,0-1,5-0
+217,Grambling St.,0-2,0-0,2-2,1-1
+218,UAB,0-0,1-1,0-2,4-3
+219,North Alabama,0-2,0-2,0-1,2-0
+220,Florida Gulf Coast,0-1,0-2,0-3,2-1
+221,Bethune Cookman,0-5,0-1,0-3,0-0
+222,Cal Poly,0-3,0-1,1-1,1-1
+223,Tulane,0-0,0-2,3-1,2-3
+224,Utah,0-1,0-1,2-1,2-2
+225,Longwood,0-0,1-3,0-1,4-1
+226,FIU,0-1,0-0,1-2,4-1
+227,Long Beach St.,0-1,1-2,1-4,2-0
+228,South Alabama,0-1,0-1,2-3,4-0
+229,Fairleigh Dickinson,0-1,0-3,1-0,4-0
+230,Idaho,0-1,0-2,0-2,2-2
+231,East Carolina,0-0,0-0,0-4,4-2
+232,New Mexico St.,0-4,0-0,0-2,1-2
+233,UC Riverside,0-1,0-2,1-2,1-1
+234,East Texas A&M,0-2,2-1,1-2,0-1
+235,Georgia St.,0-0,0-1,0-2,4-4
+236,UMKC,0-1,0-1,2-0,3-5
+237,Southern Miss,0-3,0-1,2-0,2-3
+238,Montana,0-1,0-2,2-2,1-1
+239,Northwestern St.,0-4,0-0,1-0,1-2
+240,Charleston Southern,0-1,0-2,1-1,3-2
+241,Merrimack,0-2,0-1,0-3,4-2
+242,Lafayette,0-1,0-3,0-2,3-1
+243,Hofstra,0-3,0-1,1-1,2-3
+244,Georgia Southern,0-0,0-1,1-2,3-5
+245,Utah Tech,0-3,0-2,0-0,2-1
+246,La Salle,0-1,0-1,0-2,6-1
 247,UNC Asheville,0-1,0-1,0-4,3-1
 248,Alabama A&M,0-2,0-0,1-1,2-1
-249,Monmouth,0-3,0-2,0-2,1-2
-250,Southeastern Louisiana,0-5,0-0,0-1,5-0
-251,Tulane,0-0,0-2,1-1,3-3
-252,Troy,0-2,0-0,1-2,3-2
-253,UC San Diego,0-1,0-2,1-1,2-1
-254,Eastern Kentucky,0-1,1-1,0-3,0-1
-255,South Dakota,0-1,0-0,0-4,4-2
-256,IU Indy,0-0,0-2,1-2,4-1
-257,North Dakota,0-1,0-0,2-1,3-3
-258,Montana,0-2,0-1,1-2,1-1
-259,Idaho St.,0-2,0-2,0-1,2-2
-260,UC Davis,0-0,0-0,0-1,5-3
-261,Abilene Christian,0-0,0-1,1-1,2-2
-262,Austin Peay,0-2,0-1,0-1,1-2
-263,Eastern Washington,0-3,0-3,1-1,0-1
-264,Lipscomb,0-3,0-1,1-0,2-3
-265,VMI,0-1,0-1,0-1,4-2
-266,SIU Edwardsville,0-2,0-0,0-1,3-3
-267,Jacksonville St.,0-1,0-0,1-2,3-3
-268,Vermont,0-1,0-1,1-4,2-3
+249,Monmouth,0-3,0-1,0-3,1-2
+250,Troy,0-2,0-0,1-2,3-2
+251,North Florida,0-2,0-0,1-1,3-2
+252,Central Michigan,0-2,0-2,0-3,3-0
+253,IU Indy,0-0,0-3,1-2,4-1
+254,UC Davis,0-0,0-0,0-1,5-3
+255,UC San Diego,0-1,0-2,0-1,3-1
+256,Milwaukee,0-4,0-2,0-3,1-1
+257,Presbyterian,0-2,0-2,0-1,3-2
+258,Idaho St.,0-2,0-2,0-1,2-2
+259,Nebraska Omaha,0-3,0-0,0-1,3-2
+260,Jacksonville St.,0-1,0-0,1-3,4-2
+261,Eastern Kentucky,0-1,0-1,1-3,0-1
+262,Lindenwood,0-2,0-0,1-1,1-4
+263,North Dakota,0-1,0-0,2-2,3-3
+264,Austin Peay,0-2,0-1,0-1,1-2
+265,Southeastern Louisiana,0-5,0-0,0-2,5-0
+266,Dartmouth,0-0,0-2,0-1,3-2
+267,Iona,0-1,0-1,0-0,6-4
+268,Abilene Christian,0-0,0-1,1-1,2-2
 269,The Citadel,0-1,0-1,0-4,3-0
-270,Wofford,0-1,0-1,1-3,2-2
+270,Lipscomb,0-3,0-1,1-0,2-3
 271,Northern Iowa,0-2,0-4,0-0,3-1
-272,New Hampshire,0-2,0-1,0-1,5-2
-273,North Florida,0-2,0-0,1-1,2-2
-274,Fairfield,0-0,0-2,0-1,6-1
-275,Nebraska Omaha,0-3,0-0,0-1,3-2
-276,Air Force,0-0,0-1,1-1,4-3
-277,Harvard,0-2,0-0,0-4,1-2
-278,Cleveland St.,0-2,0-0,0-2,3-1
-279,Indiana St.,0-0,0-0,0-3,3-2
-280,Little Rock,0-1,0-1,0-1,2-3
-281,Presbyterian,0-2,0-2,0-1,2-2
-282,Cal Baptist,0-1,0-0,2-2,3-2
-283,Lehigh,0-1,0-1,0-1,4-2
+272,Eastern Washington,0-2,0-4,1-1,0-1
+273,Fairfield,0-1,0-1,0-0,6-2
+274,VMI,0-1,0-1,0-1,4-2
+275,South Dakota,0-1,0-0,1-4,3-3
+276,Vermont,0-1,0-1,0-2,3-5
+277,SIU Edwardsville,0-2,0-0,0-1,3-3
+278,Indiana St.,0-0,0-1,0-3,3-2
+279,Wofford,0-1,0-1,1-2,2-3
+280,Air Force,0-0,0-1,1-1,4-3
+281,Harvard,0-2,0-0,0-5,1-1
+282,New Hampshire,0-2,0-1,0-1,5-3
+283,Wagner,0-5,0-3,0-0,1-0
 284,Coastal Carolina,0-2,0-1,1-1,3-2
-285,Weber St.,0-2,0-1,0-2,3-2
-286,Binghamton,0-0,0-0,0-4,5-1
-287,Northern Kentucky,0-2,0-0,1-0,4-3
-288,Ball St.,0-2,0-1,0-1,2-2
-289,Iona,0-1,0-1,0-1,5-3
-290,UNC Greensboro,0-2,0-0,0-4,2-1
-291,Chicago St.,0-3,0-1,1-3,3-1
-292,Bryant,0-2,0-2,2-0,1-4
-293,Jacksonville,0-3,0-2,0-1,1-2
-294,West Florida,0-0,0-2,0-2,1-3
-295,Jackson St.,0-6,0-0,0-0,2-1
-296,North Dakota St.,0-1,0-1,2-5,0-3
-297,Dartmouth,0-0,0-2,0-1,2-2
-298,Bucknell,0-1,0-2,1-4,2-2
-299,Maine,0-1,0-2,1-1,3-4
-300,UTSA,0-1,1-1,0-2,3-3
-301,Lindenwood,0-2,0-0,0-1,1-4
-302,Northern Colorado,0-1,0-2,0-1,3-1
-303,Purdue Fort Wayne,0-1,0-0,0-2,4-2
-304,Sacramento St.,0-0,0-3,0-1,0-2
-305,Sacred Heart,0-1,0-1,0-0,3-4
-306,Prairie View A&M,0-4,0-1,0-3,0-0
-307,Wagner,0-5,0-3,0-0,0-0
-308,South Carolina St.,0-1,0-0,0-2,3-4
-309,Mercyhurst,0-3,0-2,0-0,4-1
-310,Central Connecticut,0-1,0-0,0-1,4-2
-311,Morehead St.,0-1,0-1,0-3,2-2
-312,Brown,0-0,0-2,0-0,3-6
-313,Marist,0-0,0-1,0-1,3-4
-314,Louisiana,0-1,0-0,0-4,1-1
-315,Stetson,0-4,0-1,0-2,0-0
-316,Bradley,0-0,1-1,0-2,1-4
+285,Bryant,0-3,0-1,2-0,1-4
+286,Cal Baptist,0-1,0-0,2-2,3-2
+287,Cleveland St.,0-2,0-0,0-2,3-1
+288,Binghamton,0-0,0-0,0-3,5-2
+289,Lehigh,0-1,0-1,0-1,4-2
+290,Little Rock,0-2,0-0,0-2,2-3
+291,Ball St.,0-2,0-1,0-0,2-3
+292,Weber St.,0-2,0-1,1-1,2-3
+293,UNC Greensboro,0-2,0-0,0-4,2-1
+294,North Dakota St.,0-1,0-2,2-4,0-3
+295,Stonehill,0-3,0-1,1-1,2-1
+296,Jackson St.,0-5,0-1,1-1,1-0
+297,Northern Kentucky,0-2,0-0,1-0,4-3
+298,Jacksonville,0-3,0-2,0-1,1-2
+299,West Florida,0-0,0-2,0-3,1-2
+300,Central Connecticut,0-1,0-0,0-1,4-2
+301,Louisiana,0-1,0-0,1-4,0-2
+302,Bucknell,0-1,0-2,1-5,2-1
+303,UTSA,0-1,1-1,0-2,3-3
+304,LIU,0-3,0-1,1-2,1-4
+305,Northern Colorado,0-1,0-2,0-1,3-1
+306,Delaware St.,0-0,0-1,0-3,3-3
+307,Chicago St.,0-3,0-1,1-4,3-1
+308,Prairie View A&M,0-4,0-1,0-3,0-0
+309,Sacramento St.,0-0,0-3,0-1,0-2
+310,Sacred Heart,0-2,0-0,0-0,3-4
+311,Marist,0-0,0-1,0-1,3-4
+312,Quinnipiac,0-1,0-0,0-2,3-4
+313,South Carolina St.,0-1,0-0,0-2,3-4
+314,Brown,0-0,0-2,0-1,3-5
+315,Morehead St.,0-1,0-1,0-3,2-2
+316,Stetson,0-4,0-1,0-2,0-0
 317,Southern Indiana,0-1,0-0,0-3,1-4
 318,Oakland,0-5,0-4,0-0,1-2
-319,Le Moyne,0-3,0-0,0-3,2-2
-320,Winthrop,0-1,0-0,0-1,1-6
-321,Missouri St.,0-0,0-0,0-3,2-1
-322,Alabama St.,0-3,0-1,0-2,1-0
-323,Delaware St.,0-0,0-1,0-3,2-3
-324,LIU,0-3,0-1,1-3,0-3
-325,Quinnipiac,0-1,0-0,0-2,2-4
-326,New Haven,0-2,0-1,0-0,3-3
-327,Manhattan,0-2,0-0,0-1,4-4
-328,Niagara,0-2,0-0,0-2,4-2
-329,UMBC,0-3,0-1,0-1,4-2
-330,Stonehill,0-2,0-2,0-1,2-1
-331,Mississippi Valley St.,0-6,0-2,0-1,0-0
-332,West Georgia,0-1,0-2,0-1,1-2
-333,Army,0-1,0-0,0-1,4-5
-334,Southeast Missouri St.,0-3,0-0,0-4,1-1
-335,Saint Peter's,0-2,0-0,0-2,2-3
-336,Nicholls St.,0-2,0-1,0-2,1-4
-337,Southern,0-6,0-0,0-2,0-0
-338,Incarnate Word,0-4,0-1,0-2,0-3
-339,New Orleans,0-3,0-0,0-1,1-3
-340,Robert Morris,0-2,0-0,0-4,1-3
-341,Louisiana Monroe,0-4,0-1,0-1,0-4
-342,Gardner Webb,0-3,0-0,0-1,1-3
-343,USC Upstate,0-0,0-0,0-3,3-4
-344,North Carolina Central,0-1,0-2,0-3,0-3
-345,Western Illinois,0-2,0-0,0-3,1-5
-346,Southern Utah,0-3,0-1,0-2,0-3
-347,Coppin St.,0-1,0-5,0-1,1-2
-348,Navy,0-1,0-1,1-0,3-4
-349,Hampton,0-2,0-1,0-4,0-2
-350,Albany,0-1,0-1,0-1,3-5
-351,NJIT,0-2,0-3,0-1,3-4
-352,Mount St. Mary's,0-2,0-0,0-1,3-4
-353,Texas Southern,0-5,0-0,0-0,0-3
-354,Norfolk St.,0-1,0-2,0-6,1-0
-355,Eastern Illinois,0-5,0-0,0-4,0-1
-356,Detroit Mercy,0-3,0-0,0-1,1-4
-357,Maryland Eastern Shore,0-4,0-2,0-3,0-2
-358,Rider,0-3,0-2,0-0,2-5
+319,Bradley,0-0,1-1,0-3,1-3
+320,Maine,0-2,0-1,0-3,4-3
+321,New Haven,0-2,0-1,0-1,3-2
+322,Southeast Missouri St.,0-3,0-0,0-4,2-1
+323,Alabama St.,0-3,0-1,0-2,1-0
+324,Le Moyne,0-3,0-0,0-2,2-3
+325,Purdue Fort Wayne,0-1,0-0,0-3,4-2
+326,Mississippi Valley St.,0-5,0-3,0-1,0-0
+327,Mercyhurst,0-4,0-2,0-0,4-1
+328,Missouri St.,0-0,0-0,0-4,2-1
+329,Army,0-1,0-0,0-1,4-5
+330,Manhattan,0-2,0-0,0-1,4-4
+331,UMBC,0-3,0-1,0-1,4-3
+332,Niagara,0-2,0-0,0-1,4-3
+333,Winthrop,0-2,0-0,0-1,1-6
+334,Saint Peter's,0-2,0-0,0-3,2-2
+335,Nicholls St.,0-2,0-1,1-2,0-4
+336,Southern,0-6,0-0,0-2,0-0
+337,Incarnate Word,0-4,0-1,0-2,0-3
+338,West Georgia,0-2,0-2,0-1,1-2
+339,New Orleans,0-3,0-0,0-0,1-4
+340,USC Upstate,0-0,0-1,0-2,3-5
+341,Hampton,0-2,0-1,0-4,1-2
+342,Robert Morris,0-2,0-0,0-4,1-3
+343,Louisiana Monroe,0-5,0-1,0-2,0-3
+344,Southern Utah,0-3,0-1,0-3,0-3
+345,Gardner Webb,0-3,0-0,0-1,1-4
+346,North Carolina Central,0-2,0-2,0-2,0-3
+347,Navy,0-1,0-1,1-0,3-4
+348,Western Illinois,0-2,0-0,0-3,1-5
+349,Coppin St.,0-2,0-4,0-0,1-3
+350,NJIT,0-3,0-2,0-1,3-4
+351,Texas Southern,0-5,0-0,0-1,0-3
+352,Eastern Illinois,0-5,0-0,0-4,1-1
+353,Mount St. Mary's,0-2,0-0,0-1,3-4
+354,Albany,0-1,0-1,0-2,3-5
+355,Detroit Mercy,0-3,0-0,0-1,1-4
+356,Norfolk St.,0-1,0-2,0-6,1-1
+357,Rider,0-3,0-2,0-0,2-5
+358,Maryland Eastern Shore,0-4,0-2,0-3,0-2
 359,Morgan St.,0-0,0-1,0-1,2-5
 360,Holy Cross,0-0,0-2,0-2,1-5
-361,Canisius,0-0,0-1,0-3,3-3
+361,Canisius,0-0,0-1,0-4,3-3
 362,Loyola MD,0-1,0-2,0-1,1-3
 363,Alcorn St.,0-5,0-1,0-3,0-1
-364,Florida A&M,0-0,0-1,0-5,0-3
-365,Arkansas Pine Bluff,0-8,0-0,0-1,0-2
+364,Florida A&M,0-0,0-2,0-5,0-3
+365,Arkansas Pine Bluff,0-8,0-0,0-1,0-3
