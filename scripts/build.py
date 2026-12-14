@@ -96,6 +96,7 @@ def header(active):
 <nav class="fc-nav" aria-label="Main">{links}</nav>
 <span class="fc-ss" id="fc-ss"></span>
 </div></header>
+<script src="assets/account.js"></script>
 <script>(function(){{var ss=new Date('2027-03-14T18:00:00-05:00'),n=Math.ceil((ss-Date.now())/864e5),e=document.getElementById('fc-ss');
 if(e)e.innerHTML=n>1?'Selection Sunday in <b>'+n+' days</b>':n===1?'Selection Sunday is <b>tomorrow</b>':n===0?'<b>Selection Sunday</b> is today':'';}})();</script>"""
 
@@ -105,7 +106,7 @@ CSP = ("<meta http-equiv=\"Content-Security-Policy\" content=\""
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; "
        "img-src 'self' data: https://*.espncdn.com; "
-       "connect-src 'self' https://site.api.espn.com; "
+       "connect-src 'self' https://site.api.espn.com https://crkerbyjcvjgkhgcujgu.supabase.co; "
        "object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; "
        "upgrade-insecure-requests\">")
 
@@ -129,7 +130,7 @@ def page(tpl, out, active):
     html = html.replace("{{HEADER}}", header(active)).replace("{{FONTS}}", FONTS).replace("{{UPDATED}}", updated)
     return html
 
-for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html"), ("team.html", "team.html")):
+for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html"), ("team.html", "team.html"), ("stats.html", "stats.html")):
     open(os.path.join(OUT, out), "w").write(page(tpl, out, out))
 
 # Blind Resume keeps its own inlined data
