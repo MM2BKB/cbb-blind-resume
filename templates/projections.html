@@ -113,7 +113,7 @@
   <section class="top">
     <div>
       <h1 class="disp">Pick the season</h1>
-      <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser, and each game you pick shows what other fans picked (counted anonymously).</p>
+      <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser, and every game shows what other fans picked (counted anonymously).</p>
     </div>
     <div class="count">
       <button type="button" class="reset" id="reset">Clear picks</button>
@@ -235,7 +235,7 @@ const CROWD = {};
 const CAPI = '/rest/v1/rpc/';
 function vid(){ try{ let v = localStorage.getItem('fc-vid'); if(!v){ v = (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem('fc-vid', v); } return v; }catch(e){ return null; } }
 function crowdHtml(g, pk){
-  const c = CROWD[g.id]; if (!pk || !c) return '';
+  const c = CROWD[g.id]; if (!c) return '';
   const n = c[0]+c[1]; if (!n) return '';
   const ph = Math.round(100*c[0]/n), pa = 100-ph;
   return `<div class="crowd" role="img" aria-label="${pa}% of ${n} fans picked ${esc(g.a.name)}, ${ph}% picked ${esc(g.h.name)}">
@@ -247,7 +247,7 @@ function loadCrowd(){
   clearTimeout(crowdT);
   crowdT = setTimeout(()=>{
     if (!window.FCAccount) return;
-    const ids = shown.filter(g=>picks[g.id]).map(g=>g.id).slice(0,300);
+    const ids = shown.filter(g=>!CROWD[g.id]).map(g=>g.id).slice(0,300);
     if (!ids.length) return;
     FCAccount.api(CAPI+'pick_tally', {method:'POST', body:JSON.stringify({p_games:ids})}).then(r=>{
       if (!r.ok || !Array.isArray(r.json)) return;
@@ -297,7 +297,7 @@ function renderList(){
   L.slice(0,CAP).forEach(g=>{ if (across && g.date!==last) { h += `<h3 class="dayhead">${fmtDay(g.date,{weekday:'long',month:'long'})}</h3>`; last = g.date; } h += gameHtml(g); });
   if (L.length>CAP) h += `<div class="empty">Showing the first ${CAP} of ${L.length} games. Narrow the search to see the rest.</div>`;
   el.innerHTML = h;
-  if (!noCrowd && shown.some(g=>picks[g.id] && !CROWD[g.id])) loadCrowd();
+  if (!noCrowd && shown.some(g=>!CROWD[g.id])) loadCrowd();
   if (focusId) { const f = document.getElementById('g-'+focusId); if (f) { f.scrollIntoView({block:'center'}); setTimeout(()=>f.classList.remove('flash'), 2400); } focusId = null; }
 }
 document.getElementById('list').addEventListener('click', e=>{
