@@ -62,6 +62,11 @@
 .side .who small .wp{color:var(--accent-text);font-weight:800}
 .side[aria-pressed=true] .who small .wp{color:#121212}
 .side .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.crowd{flex:1 1 100%;margin-top:2px}
+.crowd .cb{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.crowd .cb i{display:block;height:100%;background:var(--accent)}
+.crowd .cl{display:flex;justify-content:space-between;gap:8px;font:600 12px var(--body);color:var(--muted,#888);margin-top:4px}
+.crowd .cn{opacity:.8}
 .side .pct{font-family:var(--display);font-weight:700;font-size:22px;flex:none}
 .side.mine .who span::after{content:" ★";color:var(--accent-text)}
 .side[aria-pressed=true].mine .who span::after{color:#121212}
@@ -108,7 +113,7 @@
   <section class="top">
     <div>
       <h1 class="disp">Pick the season</h1>
-      <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser.</p>
+      <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser, and each game you pick shows what other fans picked (counted anonymously).</p>
     </div>
     <div class="count">
       <button type="button" class="reset" id="reset">Clear picks</button>
@@ -223,7 +228,38 @@ function gameHtml(g){
   return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
     <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
     <div class="sides">${side(g.a,'a',1-pH)}<span class="at">${g.neutral?'vs':'at'}</span>${side(g.h,'h',pH)}</div>
-    <span class="nt${pk?' on':''}">${pk?'Your pick':'Counts by odds'}</span></article>`;
+    <span class="nt${pk?' on':''}">${pk?'Your pick':'Counts by odds'}</span>${crowdHtml(g,pk)}</article>`;
+}
+/* what everyone else picked: shown once you've picked the game */
+const CROWD = {};
+const CAPI = '/rest/v1/rpc/';
+function vid(){ try{ let v = localStorage.getItem('fc-vid'); if(!v){ v = (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); localStorage.setItem('fc-vid', v); } return v; }catch(e){ return null; } }
+function crowdHtml(g, pk){
+  const c = CROWD[g.id]; if (!pk || !c) return '';
+  const n = c[0]+c[1]; if (!n) return '';
+  const ph = Math.round(100*c[0]/n), pa = 100-ph;
+  return `<div class="crowd" role="img" aria-label="${pa}% of ${n} fans picked ${esc(g.a.name)}, ${ph}% picked ${esc(g.h.name)}">
+    <div class="cb"><i style="width:${pa}%"></i></div>
+    <div class="cl"><span>${pa}% ${esc(g.a.name)}</span><span class="cn">${n} pick${n===1?'':'s'} from fans</span><span>${esc(g.h.name)} ${ph}%</span></div></div>`;
+}
+let crowdT = null, noCrowd = false;
+function loadCrowd(){
+  clearTimeout(crowdT);
+  crowdT = setTimeout(()=>{
+    if (!window.FCAccount) return;
+    const ids = shown.filter(g=>picks[g.id]).map(g=>g.id).slice(0,300);
+    if (!ids.length) return;
+    FCAccount.api(CAPI+'pick_tally', {method:'POST', body:JSON.stringify({p_games:ids})}).then(r=>{
+      if (!r.ok || !Array.isArray(r.json)) return;
+      ids.forEach(id=>{ CROWD[id] = [0,0]; });
+      r.json.forEach(x=>{ CROWD[x.game_id] = [Number(x.h), Number(x.a)]; });
+      noCrowd = true; renderList(); noCrowd = false;
+    }).catch(()=>{});
+  }, 250);
+}
+function sendPick(id){
+  const v = vid(); if (!v || !window.FCAccount) return;
+  FCAccount.api(CAPI+'submit_pick', {method:'POST', body:JSON.stringify({p_game:id, p_vid:v, p_side:picks[id]||null}), keepalive:true}).then(()=>{ delete CROWD[id]; loadCrowd(); }).catch(()=>{});
 }
 let shown = [];
 const qlow = ()=>query.trim().toLowerCase();
@@ -261,13 +297,14 @@ function renderList(){
   L.slice(0,CAP).forEach(g=>{ if (across && g.date!==last) { h += `<h3 class="dayhead">${fmtDay(g.date,{weekday:'long',month:'long'})}</h3>`; last = g.date; } h += gameHtml(g); });
   if (L.length>CAP) h += `<div class="empty">Showing the first ${CAP} of ${L.length} games. Narrow the search to see the rest.</div>`;
   el.innerHTML = h;
+  if (!noCrowd && shown.some(g=>picks[g.id] && !CROWD[g.id])) loadCrowd();
   if (focusId) { const f = document.getElementById('g-'+focusId); if (f) { f.scrollIntoView({block:'center'}); setTimeout(()=>f.classList.remove('flash'), 2400); } focusId = null; }
 }
 document.getElementById('list').addEventListener('click', e=>{
   const b = e.target.closest('[data-g]'); if (!b) return;
   const id = b.dataset.g, s = b.dataset.s, y = window.scrollY;
   if (picks[id]===s) delete picks[id]; else picks[id]=s;
-  X.savePicks(picks); cur = X.project(picks);
+  X.savePicks(picks); cur = X.project(picks); sendPick(id);
   renderList(); renderField(); renderDays();
   window.scrollTo(0, y);
   const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
