@@ -74,7 +74,7 @@ fc_data = {
 }
 
 # ------------------------------------------------------------------ shared header
-NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("groups.html", "Pick'Em"), ("team.html", "Teams"), ("resume.html", "Blind Resume")]
+NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("team.html", "Teams"), ("resume.html", "Blind Resume")]
 def header(active):
     links = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>' for href, label in NAV)
@@ -140,6 +140,23 @@ ap_names = [r["team"] for r in (poll or {}).get("ranks", []) if r.get("ok", True
 html = html.replace("{{POLL}}", js(ap_names))
 html = html.replace("{{RAW}}", raw).replace("{{GAMES}}", "\n".join(lines)).replace("{{SCHEDULE}}", js(sched))
 open(os.path.join(OUT, "resume.html"), "w").write(html)
+
+# cache-bust shared files so a returning visitor never mixes a new page with an old script
+import hashlib, re as _re
+def _bust(m):
+    rel = m.group(2)
+    try:
+        h = hashlib.sha1(open(os.path.join(OUT, rel), "rb").read()).hexdigest()[:8]
+    except OSError:
+        return m.group(0)
+    return f'{m.group(1)}="{rel}?v={h}"'
+for _f in os.listdir(OUT):
+    if _f.endswith(".html"):
+        _p = os.path.join(OUT, _f)
+        _h = open(_p).read()
+        _h2 = _re.sub(r'(src|href)="(assets/[A-Za-z0-9_.-]+|data\.js)"', _bust, _h)
+        if _h2 != _h:
+            open(_p, "w").write(_h2)
 
 print("Rank source:", src, len(net), "| teams:", len(teams), "| played:", len(game_rows),
       "| today:", len(sched.get("games", [])), "| future:", len(future.get("games", [])), "| poll:", bool(poll), "| rosters:", len(rosters))
