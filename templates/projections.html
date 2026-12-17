@@ -167,6 +167,7 @@
 .tabbar button:hover{border-color:var(--ink)}
 #pickem{display:flex;flex-direction:column;gap:20px}
 #pickem[hidden],.cols[hidden],#pickem [hidden]{display:none!important}
+#pickem .gh{font:700 16px var(--body);margin:18px 0 4px}#pickem .dh{font:600 13px var(--body);color:var(--mute,#666);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}#pickem .g{margin-bottom:8px;padding:10px 12px}#pickem .g .nt:empty{display:none}#pickem #ggames{max-height:620px;overflow-y:auto;padding-right:4px}#pickem .side:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -426,11 +427,16 @@ function renderList(){
   if (!noCrowd && shown.some(g=>!CROWD[g.id])) loadCrowd();
   if (focusId) { const f = document.getElementById('g-'+focusId); if (f) { f.scrollIntoView({block:'center'}); setTimeout(()=>f.classList.remove('flash'), 2400); } focusId = null; }
 }
+function togglePick(id, s){
+  if (picks[id]===s) delete picks[id]; else picks[id]=s;
+  X.savePicks(picks); X.noteHist(byId[id], picks[id]||null); cur = X.project(picks); sendPick(id);
+  return picks[id]||null;
+}
+window.FCGames = {pick: (id,s)=>{ if (!byId[id]) return null; const r = togglePick(id,s); renderList(); renderField(); renderDays(); renderRecord(); return r; }};
 document.getElementById('list').addEventListener('click', e=>{
   const b = e.target.closest('[data-g]'); if (!b) return;
   const id = b.dataset.g, s = b.dataset.s, y = window.scrollY;
-  if (picks[id]===s) delete picks[id]; else picks[id]=s;
-  X.savePicks(picks); X.noteHist(byId[id], picks[id]||null); cur = X.project(picks); sendPick(id);
+  togglePick(id, s);
   renderList(); renderField(); renderDays(); renderRecord();
   window.scrollTo(0, y);
   const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
@@ -631,7 +637,35 @@ async function open(code){
   show(r.json);
   history.replaceState(null,'','#pickem='+code);
 }
+const started = (g)=>{ if (!g.start) return false; const t = new Date(g.start.length===17?g.start.replace('Z',':00Z'):g.start); return !isNaN(t) && t.getTime() <= Date.now(); };
+function groupGames(g){
+  const T = new Set(g.teams||[]);
+  return UPCOMING.filter(x=>(!T.size || T.has(x.h.name) || T.has(x.a.name)) && (!g.start || x.date>=g.start) && (!g.end || x.date<=g.end));
+}
+function renderGroupGames(g){
+  const el = $('ggames'); if (!el) return;
+  const L = groupGames(g), mine = X.loadPicks(), CAP = 60;
+  if (!L.length) { el.innerHTML = '<p class="note">No games left in this group.</p>'; return; }
+  let h = '', last = null, n = 0;
+  L.slice(0,CAP).forEach(x=>{
+    if (x.date!==last) { h += `<h4 class="dh">${fmtDay(x.date,{weekday:'long',month:'long'})}</h4>`; last = x.date; }
+    const pk = mine[x.id], lock = started(x), pH = X.winProb(x.h,x.a,x.neutral);
+    if (pk) n++;
+    const side = (t,s,p)=>`<button type="button" class="side" aria-pressed="${pk===s}" data-gp="${x.id}" data-s="${s}" ${lock?'disabled':''} aria-label="Pick ${esc(t.name)}, ${X.pct(p)} percent to win"><span class="who"><span>${X.logoImg(t.name,20)}${esc(t.name)}</span></span><span class="pct">${pk===s?'✓':X.pct(p)+'%'}</span></button>`;
+    h += `<article class="g"><div class="sides">${side(x.a,'a',1-pH)}<span class="at">${x.neutral?'vs':'at'}</span>${side(x.h,'h',pH)}</div><span class="nt${pk?' on':''}">${lock?'Locked':pk?'Your pick':''}</span></article>`;
+  });
+  if (L.length>CAP) h += `<p class="note">Showing the first ${CAP} of ${L.length} games.</p>`;
+  el.innerHTML = `<p class="note">${n} of ${L.length} picked. Picks lock at tip-off and show to the group then.</p>`+h;
+}
+$('detail').addEventListener('click', e=>{
+  const b = e.target.closest('[data-gp]'); if (!b || b.disabled || !window.FCGames) return;
+  const y = window.scrollY; FCGames.pick(b.dataset.gp, b.dataset.s);
+  if (window.__gscope) renderGroupGames(window.__gscope);
+  renderRecord(); window.scrollTo(0,y);
+  const a = document.querySelector(`[data-gp="${CSS.escape(b.dataset.gp)}"][data-s="${b.dataset.s}"]`); if (a) a.focus({preventScroll:true});
+});
 function show(d){
+  window.__gscope = d.group;
   const g = d.group, box = $('detail'), me = d.members.find(m=>m.me);
   if (me) { if (!groups.some(x=>x.code===g.code)) addGroup(g.code, g.name); }
   const rows = d.members.map(m=>({m, W:0, L:0, wait:0})), by = {}; rows.forEach(r=>by[r.m.i]=r);
@@ -652,8 +686,10 @@ function show(d){
     ${d.joined ? '' : `<div class="row2"><input class="in" id="jn" placeholder="Your name" maxlength="24" value="${esc(ls.get(NKEY)||'')}" style="flex:1 1 160px"><button class="btn" id="dojoin" type="button">Join this group</button></div><div class="msg" id="jm" role="status"></div>`}
     <table class="t"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Pct</th><th class="n">Locked, not final</th></tr></thead><tbody>
     ${rows.map(r=>`<tr class="${r.m.me?'me':''}"><td>${r.rank}</td><td>${esc(r.m.name)}${r.m.me?' (you)':''}</td><td class="n">${r.W}–${r.L}</td><td class="n">${r.n?Math.round(r.pct*100)+'%':'–'}</td><td class="n">${r.wait}</td></tr>`).join('')}</tbody></table>
-    <p class="note">${graded} game${graded===1?'':'s'} graded so far. ${d.members.length} player${d.members.length===1?'':'s'}. ${d.joined?'':'Join to start making picks count here. '}<a href="#" data-tab="games">Make picks</a>.</p>
+    <p class="note">${graded} game${graded===1?'':'s'} graded so far. ${d.members.length} player${d.members.length===1?'':'s'}. ${d.joined?'':'Join to make picks here. '}</p>
+    ${d.joined?`<h3 class="gh">Make your picks</h3><div id="ggames"></div>`:''}
     ${d.joined?'<div><button class="btn ghost" id="leave" type="button">Leave group</button></div>':''}`;
+  if (d.joined) renderGroupGames(g);
   $('copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(link); $('copy').textContent='Copied'; }catch(e){ $('copy').textContent = link; } };
   $('refresh').onclick = ()=>open(g.code);
   if ($('dojoin')) $('dojoin').onclick = async ()=>{ const n = $('jn').value.trim(); if (!n){ $('jm').textContent='Add your name.'; $('jm').className='msg err'; return; }
