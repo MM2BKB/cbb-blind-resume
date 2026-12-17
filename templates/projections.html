@@ -82,6 +82,14 @@
 .mine-card .sd{background:var(--accent);color:#121212;font-family:var(--display);font-weight:800;font-size:26px;padding:4px 14px;border-radius:10px;white-space:nowrap}
 .mine-card .sd.out{background:#333;color:#F4F1EA}
 .mine-card .st{font-size:14px;color:#D6D6D6;line-height:1.5}
+.rec .big{font:800 40px var(--display);line-height:1}
+.rec .big small{font:600 15px var(--body);color:var(--muted,#888);margin-left:6px}
+.rec .rows{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font:600 14px var(--body)}
+.rec .rows span{color:var(--muted,#888);font-weight:500}
+.rec .form{display:flex;gap:4px;flex-wrap:wrap}
+.rec .form i{font:800 12px var(--body);font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--line)}
+.rec .form i.W{background:#8FD694;color:#121212}.rec .form i.L{background:#FF8F4D;color:#121212}
+.rec a.cta{font:700 14px var(--body)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .panel .sechead h2{font-size:30px}
 .ln{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
@@ -142,6 +150,7 @@
         <select id="myteam"></select>
         <div id="mine"></div>
       </div>
+      <div class="panel rec" id="rec"></div>
       <div class="panel">
         <div class="sechead"><h2 id="field-h">Your projected field</h2><span class="note" id="fieldnote"></span></div>
         <div id="lines" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -167,6 +176,7 @@ const games = UPCOMING, byId = {}; games.forEach(g=>byId[g.id]=g);
 
 /* picks for games that have since been played are dropped: the real result replaces them */
 let picks = X.loadPicks(), dropped = 0;
+X.backfillHist(picks, byId);
 Object.keys(picks).forEach(id=>{ if (!byId[id]) { delete picks[id]; dropped++; } });
 if (dropped) X.savePicks(picks);
 let my = X.loadMyTeam();
@@ -257,9 +267,16 @@ function loadCrowd(){
     }).catch(()=>{});
   }, 250);
 }
+const gMeta = (g)=>({g:g.id, start:g.start||'', d:g.date, h:g.h.name, a:g.a.name});
 function sendPick(id){
-  const v = vid(); if (!v || !window.FCAccount) return;
-  FCAccount.api(CAPI+'submit_pick', {method:'POST', body:JSON.stringify({p_game:id, p_vid:v, p_side:picks[id]||null}), keepalive:true}).then(()=>{ delete CROWD[id]; loadCrowd(); }).catch(()=>{});
+  const v = vid(), g = byId[id]; if (!v || !g || !window.FCAccount) return;
+  const m = gMeta(g);
+  FCAccount.api(CAPI+'submit_pick', {method:'POST', body:JSON.stringify({p_game:id, p_vid:v, p_side:picks[id]||null, p_start:m.start||null, p_bulk:false, p_date:m.d, p_h:m.h, p_a:m.a}), keepalive:true}).then(()=>{ delete CROWD[id]; loadCrowd(); }).catch(()=>{});
+}
+function sendBatch(ids){
+  const v = vid(); if (!v || !window.FCAccount || !ids.length) return;
+  const items = ids.map(id=>{ const g=byId[id]; return g ? Object.assign(gMeta(g), {s:picks[id]||null}) : null; }).filter(Boolean);
+  FCAccount.api(CAPI+'submit_picks_batch', {method:'POST', body:JSON.stringify({p_vid:v, p_items:items, p_bulk:true}), keepalive:true}).catch(()=>{});
 }
 let shown = [];
 const qlow = ()=>query.trim().toLowerCase();
@@ -304,8 +321,8 @@ document.getElementById('list').addEventListener('click', e=>{
   const b = e.target.closest('[data-g]'); if (!b) return;
   const id = b.dataset.g, s = b.dataset.s, y = window.scrollY;
   if (picks[id]===s) delete picks[id]; else picks[id]=s;
-  X.savePicks(picks); cur = X.project(picks); sendPick(id);
-  renderList(); renderField(); renderDays();
+  X.savePicks(picks); X.noteHist(byId[id], picks[id]||null); cur = X.project(picks); sendPick(id);
+  renderList(); renderField(); renderDays(); renderRecord();
   window.scrollTo(0, y);
   const again = document.querySelector(`[data-g="${CSS.escape(id)}"][data-s="${s}"]`); if (again) again.focus({preventScroll:true});
 });
@@ -350,7 +367,7 @@ const sel = document.getElementById('myteam');
 sel.innerHTML = '<option value="">Choose a team</option>' + X.TEAMS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option${t.name===my?' selected':''}>${esc(t.name)}</option>`).join('');
 sel.onchange = ()=>{ my = sel.value || null; X.saveMyTeam(my); renderMine(); renderField(); renderList(); };
 
-document.getElementById('reset').onclick = ()=>{ if (!Object.keys(picks).length) return; picks = {}; X.savePicks(picks); cur = X.project(picks); renderAll(); };
+document.getElementById('reset').onclick = ()=>{ const ids = Object.keys(picks); if (!ids.length) return; const snap = ids.slice(); ids.forEach(id=>{ if (byId[id]) X.noteHist(byId[id], null); }); picks = {}; X.savePicks(picks); cur = X.project(picks); sendBatch(snap.filter(id=>byId[id])); renderAll(); };
 
 const pq = document.getElementById('pq');
 document.getElementById('pq-list').innerHTML = [...new Set(X.TEAMS.map(t=>t.confName))].sort().concat(X.TEAMS.map(t=>t.name).sort()).map(v=>`<option value="${esc(v)}">`).join('');
@@ -358,8 +375,8 @@ let qt = null;
 pq.addEventListener('input', ()=>{ clearTimeout(qt); qt = setTimeout(()=>{ setQuery(pq.value); renderDays(); renderList(); }, 120); });
 document.getElementById('pq-clear').onclick = ()=>{ setQuery(''); renderDays(); renderList(); pq.focus(); };
 document.getElementById('qnote').addEventListener('click', e=>{
-  if (e.target.id==='favs') shown.forEach(g=>{ if (!picks[g.id]) picks[g.id] = winProb(g.h,g.a,g.neutral)>=.5?'h':'a'; });
-  else if (e.target.id==='unpick') shown.forEach(g=>{ delete picks[g.id]; });
+  if (e.target.id==='favs') { const ch=[]; shown.forEach(g=>{ if (!picks[g.id]) { picks[g.id] = winProb(g.h,g.a,g.neutral)>=.5?'h':'a'; X.noteHist(g, picks[g.id]); ch.push(g.id); } }); sendBatch(ch); }
+  else if (e.target.id==='unpick') { const ch=[]; shown.forEach(g=>{ if (picks[g.id]) { delete picks[g.id]; X.noteHist(g, null); ch.push(g.id); } }); sendBatch(ch); }
   else return;
   X.savePicks(picks); cur = X.project(picks); renderList(); renderField(); renderDays();
 });
@@ -369,7 +386,19 @@ if (dropped) { n.hidden = false; n.textContent = `${dropped} of your picked game
 
 document.getElementById('model').innerHTML = `How the projection works: each team's resume is its Wins Above Bubble from Torvik for games played, plus every game left (your pick, or the win odds when you haven't picked). Teams are ordered 65% by that projected WAB and 35% by efficiency, the resume-and-quality mix on the committee's team sheets. Each conference's projected regular-season leader gets the automatic bid. The 2027 field is 76 teams: the 12 lowest at-large teams and the 12 lowest automatic qualifiers play in the Opening Round. Win odds come from Torvik's adjusted efficiency, tempo and home court. ${games.length} games left through Selection Sunday.`;
 
-function renderAll(){ renderDays(); renderFilters(); renderList(); renderField(); }
+function renderRecord(){
+  const el = document.getElementById('rec'), r = X.gradeHist();
+  if (!r.rows.length) { el.innerHTML = '<div class="sechead"><h2>Your record</h2></div><p class="st" style="margin:0">Pick a game and your record starts here. Final scores grade every pick.</p>'; return; }
+  const p = r.pct==null ? '–' : Math.round(r.pct*100)+'%';
+  const pr = (a)=>a[0]+a[1] ? `${a[0]}–${a[1]}` : '–';
+  const diff = r.done.length ? (r.W - r.exp) : 0;
+  el.innerHTML = `<div class="sechead"><h2>Your record</h2><a class="cta" href="groups.html">Pick'Em groups ›</a></div>
+    <div class="big">${r.W}–${r.L}<small>${p}${r.pending?` · ${r.pending} pending`:''}</small></div>
+    ${r.last10?`<div class="form" aria-label="Last ${r.last10.length} graded picks">${[...r.last10].map(c=>`<i class="${c}">${c}</i>`).join('')}</div>`:''}
+    <div class="rows"><div><span>Favorites</span> ${pr(r.fav)}</div><div><span>Underdogs</span> ${pr(r.dog)}</div>
+    <div><span>Streak</span> ${r.streak||'–'}</div><div><span>Vs. the odds</span> ${r.done.length?(diff>=0?'+':'')+diff.toFixed(1)+' wins':'–'}</div></div>`;
+}
+function renderAll(){ renderDays(); renderFilters(); renderList(); renderField(); renderRecord(); }
 renderAll();
 })();
 </script>

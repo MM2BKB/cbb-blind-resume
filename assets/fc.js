@@ -153,6 +153,39 @@ TEAMS.forEach(t=>PLAYED_BY[t.name]=[]);
   if (PLAYED_BY[b]) PLAYED_BY[b].push({date, opp:a, us:bs, them:as, home:false});
 });
 Object.values(PLAYED_BY).forEach(l=>l.sort((x,y)=>x.date<y.date?1:-1));
+/* ---------------- final scores by game id, and the record of your picks */
+const RESULT_BY_ID = {};
+(D.played||[]).forEach(([date,a,b,as,bs,id])=>{ if (id && as!==bs) RESULT_BY_ID[id] = as>bs ? {w:a,l:b,ws:as,ls:bs} : {w:b,l:a,ws:bs,ls:as}; });
+((D.today||{}).games||[]).forEach(g=>{ if (g.state==='post' && g.id && g.hs!==g.as && !RESULT_BY_ID[g.id]) RESULT_BY_ID[g.id] = g.hs>g.as ? {w:g.home,l:g.away,ws:g.hs,ls:g.as} : {w:g.away,l:g.home,ws:g.as,ls:g.hs}; });
+const HKEY = 'fullcourt-pickhist-v1';
+function loadHist(){ try{ const h=JSON.parse(localStorage.getItem(HKEY)||'{}'); return h&&typeof h==='object'?h:{}; }catch(e){ return {}; } }
+function saveHist(h){ try{ localStorage.setItem(HKEY, JSON.stringify(h)); }catch(e){} }
+/* remember what you picked, in a form that survives the game being played: side, both teams, date, and the model's chance for your side */
+function noteHist(g, side){
+  const h = loadHist();
+  if (!side) delete h[g.id];
+  else { const pH = winProb(g.h,g.a,g.neutral); h[g.id] = {s:side, h:g.h.name, a:g.a.name, d:g.date, p:Math.round((side==='h'?pH:1-pH)*1000)/1000, t:Date.now()}; }
+  saveHist(h);
+}
+/* picks made before the record existed: add the ones whose games are still ahead */
+function backfillHist(picks, byId){
+  const h = loadHist(); let n = 0;
+  Object.keys(picks).forEach(id=>{ if (!h[id] && byId[id]) { const g=byId[id], pH=winProb(g.h,g.a,g.neutral); h[id]={s:picks[id], h:g.h.name, a:g.a.name, d:g.date, p:Math.round((picks[id]==='h'?pH:1-pH)*1000)/1000, t:Date.now()}; n++; } });
+  if (n) saveHist(h);
+}
+/* grade every remembered pick against final scores */
+function gradeHist(){
+  const h = loadHist(), rows = [];
+  Object.keys(h).forEach(id=>{ const e=h[id], r=RESULT_BY_ID[id]; const picked = e.s==='h'?e.h:e.a;
+    rows.push({id, e, picked, res: r ? (r.w===picked?'W':'L') : null, score: r}); });
+  rows.sort((x,y)=>x.e.d<y.e.d?1:x.e.d>y.e.d?-1:(y.e.t-x.e.t));
+  const done = rows.filter(r=>r.res), W = done.filter(r=>r.res==='W').length, L = done.length-W;
+  const split = (f)=>{ const d=done.filter(f); const w=d.filter(r=>r.res==='W').length; return [w, d.length-w]; };
+  let streak = 0, kind = ''; for (const r of done) { if (!kind) kind=r.res; if (r.res!==kind) break; streak++; }
+  return {rows, done, pending: rows.length-done.length, W, L, pct: done.length ? W/done.length : null,
+    fav: split(r=>r.e.p>=.5), dog: split(r=>r.e.p<.5), exp: done.reduce((a,r)=>a+(r.e.p||0),0),
+    last10: done.slice(0,10).map(r=>r.res).join(''), streak: kind ? kind+streak : ''};
+}
 const teamUrl = (name)=>'team.html?t='+encodeURIComponent(name);
 const ESPN = D.espn||{};
 const logoOf = (name)=>(ESPN[name]||[])[1]||'';
@@ -170,5 +203,5 @@ const record = (name)=>{ const t=BY[name]; return t?t.w+'–'+t.l:''; };
 const initials = (name)=>String(name).replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase()||'?';
 
 window.FCX = {D, TEAMS, BY, AP, hasPoll, CONF, todayET, addDays, fmtTime, fmtDay, esc, winProb, margin, UPCOMING, project,
-  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, logoOf, logoImg, coachOf, espnId, loadPicks, savePicks, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
+  pct, quadOf, PLAYED_BY, CONF_SO_FAR, teamUrl, logoOf, logoImg, coachOf, espnId, loadPicks, savePicks, noteHist, backfillHist, gradeHist, loadHist, RESULT_BY_ID, loadMyTeam, saveMyTeam, rankTag, record, initials, FIELD, BUBBLE};
 })();

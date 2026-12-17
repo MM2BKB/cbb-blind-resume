@@ -64,7 +64,7 @@ fc_data = {
     "net": net if src == "NET" else {},
     "quads": netq if src == "NET" else {},
     # played games: date, team, opp, team score, opp score (from the team listed first's side)
-    "played": [[r[0], r[1], r[2], int(r[3]), int(r[4])] for r in game_rows if r[3].isdigit() and r[4].isdigit()],
+    "played": [[r[0], r[1], r[2], int(r[3]), int(r[4]), r[5]] for r in game_rows if r[3].isdigit() and r[4].isdigit()],
     "today": sched,
     "future": future.get("games", []),
     "futureGenerated": future.get("generated", ""),
@@ -74,7 +74,7 @@ fc_data = {
 }
 
 # ------------------------------------------------------------------ shared header
-NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("team.html", "Teams"), ("resume.html", "Blind Resume")]
+NAV = [("index.html", "Home"), ("projections.html", "Projections"), ("groups.html", "Pick'Em"), ("team.html", "Teams"), ("resume.html", "Blind Resume")]
 def header(active):
     links = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active else ""}>{label}</a>' for href, label in NAV)
@@ -130,7 +130,7 @@ def page(tpl, out, active):
     html = html.replace("{{HEADER}}", header(active)).replace("{{FONTS}}", FONTS).replace("{{UPDATED}}", updated)
     return html
 
-for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html"), ("team.html", "team.html"), ("stats.html", "stats.html")):
+for tpl, out in (("home.html", "index.html"), ("projections.html", "projections.html"), ("team.html", "team.html"), ("stats.html", "stats.html"), ("groups.html", "groups.html")):
     open(os.path.join(OUT, out), "w").write(page(tpl, out, out))
 
 # Blind Resume keeps its own inlined data

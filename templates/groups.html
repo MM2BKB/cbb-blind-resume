@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick'Em · Full Court</title>
+<meta name="description" content="Your pick record, and Pick'Em groups for any set of teams, any stretch of the schedule, or both.">
+{{FONTS}}
+<link rel="stylesheet" href="assets/fc.css">
+<style>
+.wrap{gap:28px;padding-top:32px}
+h1.disp{margin:0;font-size:56px}
+.lead{margin:6px 0 0;font-size:16px;color:var(--ink2);max-width:640px;line-height:1.5}
+.grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.col{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase}
+.big{font:800 52px var(--display);line-height:1}
+.big small{font:600 16px var(--body);color:var(--muted);margin-left:8px}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font:600 15px var(--body)}
+.rows span{color:var(--muted);font-weight:500;display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.form{display:flex;gap:4px;flex-wrap:wrap}
+.form i{font:800 12px var(--body);font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--line)}
+.form i.W{background:#8FD694;color:#121212}.form i.L{background:#FF8F4D;color:#121212}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 8px}
+table.t td{padding:9px 8px;border-top:1px solid var(--line)}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr.me td{background:rgba(242,106,27,.10);font-weight:700}
+.wl-W{color:#2f8f3a;font-weight:800}.wl-L{color:#c4561b;font-weight:800}
+.note{color:var(--ink2);font-size:14px;line-height:1.5;margin:0}
+label.f{display:flex;flex-direction:column;gap:6px;font:700 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+input.in,select.in{min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:500 16px var(--body);background:var(--card);color:var(--ink);min-width:0}
+input.in:focus,select.in:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--ink)}
+.btn{min-height:44px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:12px;padding:0 18px;font:700 15px var(--body);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font:600 13px var(--body);background:var(--card)}
+.tchip button{border:0;background:var(--line);width:22px;height:22px;border-radius:50%;cursor:pointer;color:var(--ink);font-weight:800;line-height:1}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.presets button,.presets select{min-height:40px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;font:600 13px var(--body);cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two .in{width:100%}
+.msg{font-size:14px;color:var(--ink2)}
+.msg.err{color:#b3261e;font-weight:600}
+.glist{display:flex;flex-direction:column;gap:10px}
+.gcard{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.gcard:hover,.gcard[aria-pressed=true]{border-color:var(--ink)}
+.gcard b{font:700 16px var(--body)}.gcard small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.code{font:800 22px var(--display);letter-spacing:.14em;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 12px}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:640px){h1.disp{font-size:44px}.two{grid-template-columns:1fr}.big{font-size:44px}}
+</style>
+</head>
+<body>
+{{HEADER}}
+<main class="wrap">
+  <section>
+    <h1 class="disp">Pick'Em</h1>
+    <p class="lead">Your record on every pick you make, and groups you can build around any set of teams, any stretch of the schedule, or both. Anyone with the code can join. No sign-in needed.</p>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" id="rec" aria-labelledby="rec-h"></section>
+      <section class="panel" id="recent" aria-labelledby="recent-h"></section>
+    </div>
+    <div class="col">
+      <section class="panel" id="detail" hidden></section>
+      <section class="panel" aria-labelledby="mine-h">
+        <h2 id="mine-h">Your groups</h2>
+        <div class="glist" id="glist"></div>
+        <div class="row2"><input class="in" id="jcode" placeholder="6-character code" maxlength="6" aria-label="Group code" style="width:200px;text-transform:uppercase"><button class="btn ghost" id="join" type="button">Join with code</button></div>
+        <div class="msg" id="jmsg" role="status"></div>
+      </section>
+      <section class="panel" aria-labelledby="new-h">
+        <h2 id="new-h">Start a group</h2>
+        <div class="two">
+          <label class="f">Group name<input class="in" id="gname" maxlength="40" placeholder="Office pool, ACC only…"></label>
+          <label class="f">Your name in groups<input class="in" id="dname" maxlength="24" placeholder="What others see"></label>
+        </div>
+        <div>
+          <div class="f" style="margin-bottom:6px">Teams <span style="text-transform:none;letter-spacing:0;font-weight:500">(leave empty for every game)</span></div>
+          <div class="presets">
+            <button type="button" id="p-ap">AP Top 25</button>
+            <button type="button" id="p-bub">Bubble teams</button>
+            <select id="p-conf" aria-label="Add a conference"><option value="">Add a conference…</option></select>
+            <button type="button" id="p-clear">Clear</button>
+          </div>
+          <div class="row2" style="margin-top:8px"><input class="in" id="tq" list="tlist" placeholder="Add a team by name" style="flex:1 1 200px"><button class="btn ghost" type="button" id="tadd">Add</button></div>
+          <datalist id="tlist"></datalist>
+          <div class="chips" id="tchips" style="margin-top:8px"></div>
+        </div>
+        <div>
+          <label class="f">Dates
+            <select class="in" id="dmode">
+              <option value="any">Every game left</option>
+              <option value="week">The next 7 days</option>
+              <option value="two">The next 14 days</option>
+              <option value="custom">Pick dates…</option>
+            </select>
+          </label>
+          <div class="two" id="dcustom" hidden style="margin-top:8px"><label class="f">From<input class="in" type="date" id="d1"></label><label class="f">To<input class="in" type="date" id="d2"></label></div>
+        </div>
+        <div class="msg" id="scope"></div>
+        <div class="row2"><button class="btn" type="button" id="create">Create group</button><span class="msg" id="cmsg" role="status"></span></div>
+      </section>
+    </div>
+  </div>
+  <p class="note">How it works: picks lock at tip-off, and other members only see your pick for a game once it has started. A correct pick is one point. Standings use final scores, so a group fills in as games finish. Groups live on this device: to get on another one, join with the same code.</p>
+</main>
+<footer class="fc-foot"><div class="in">
+  <span class="brand">Full Court</span>
+  <span>Ratings: <a href="https://barttorvik.com">barttorvik.com</a> · Schedule: ESPN · NET: NCAA · Updated {{UPDATED}}</span>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="assets/fc.js"></script>
+<script>
+(function(){
+const X = window.FCX, {esc, fmtDay, UPCOMING, TEAMS, BY} = X;
+const $ = (id)=>document.getElementById(id);
+const API = '/rest/v1/rpc/';
+const GKEY = 'fullcourt-groups-v1', NKEY = 'fullcourt-name-v1';
+const ls = {get:(k)=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+function vid(){ let v = ls.get('fc-vid'); if (!v){ v = (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()); ls.set('fc-vid', v); } return v; }
+const rpc = (fn, body)=> (window.FCAccount ? FCAccount.api(API+fn, {method:'POST', body:JSON.stringify(body)}) : Promise.resolve({ok:false,status:0,json:null}));
+let groups = []; try{ groups = JSON.parse(ls.get(GKEY)||'[]')||[]; }catch(e){}
+const saveGroups = ()=>ls.set(GKEY, JSON.stringify(groups));
+$('dname').value = ls.get(NKEY)||'';
+const myName = ()=>{ const v = $('dname').value.trim().slice(0,24); if (v) ls.set(NKEY, v); return v; };
+
+/* ---------- your record */
+function renderRecord(){
+  const r = X.gradeHist(), el = $('rec'), rc = $('recent');
+  if (!r.rows.length) {
+    el.innerHTML = '<h2 id="rec-h">Your record</h2><p class="note">Nothing picked yet. Pick games on <a href="projections.html">Projections</a> and every final score grades them here, with your percentage, streaks, and how you do on favorites and underdogs.</p>';
+    rc.hidden = true; return;
+  }
+  const p = r.pct==null ? '–' : Math.round(r.pct*100)+'%', pr = (a)=>a[0]+a[1] ? `${a[0]}–${a[1]}` : '–', diff = r.W - r.exp;
+  el.innerHTML = `<h2 id="rec-h">Your record</h2>
+    <div class="big">${r.W}–${r.L}<small>${p}${r.pending?` · ${r.pending} still to play`:''}</small></div>
+    ${r.last10?`<div class="form" aria-label="Your last ${r.last10.length} graded picks">${[...r.last10].map(c=>`<i class="${c}">${c}</i>`).join('')}</div>`:''}
+    <div class="rows"><div><span>Picked the favorite</span>${pr(r.fav)}</div><div><span>Picked the underdog</span>${pr(r.dog)}</div>
+    <div><span>Current streak</span>${r.streak||'–'}</div><div><span>Versus the odds</span>${r.done.length?(diff>=0?'+':'')+diff.toFixed(1)+' wins':'–'}</div></div>
+    <p class="note">“Versus the odds” compares your wins with what the model expected from the same picks. Above zero means you beat it.</p>`;
+  rc.hidden = false;
+  rc.innerHTML = '<h2 id="recent-h">Recent picks</h2>' + '<table class="t"><thead><tr><th>Date</th><th>Your pick</th><th class="n">Chance</th><th class="n">Final</th></tr></thead><tbody>' +
+    r.rows.slice(0,25).map(x=>{ const o = x.picked===x.e.h?x.e.a:x.e.h, sc = x.score;
+      return `<tr><td>${esc(fmtDay(x.e.d))}</td><td>${X.logoImg(x.picked,18)} ${esc(x.picked)} <span style="color:var(--muted)">vs. ${esc(o)}</span></td><td class="n">${Math.round((x.e.p||0)*100)}%</td><td class="n">${x.res?`<span class="wl-${x.res}">${x.res}</span> ${sc.ws}–${sc.ls}`:'<span style="color:var(--muted)">Pending</span>'}</td></tr>`; }).join('') + '</tbody></table>';
+}
+
+/* ---------- build a group */
+const sel = new Set();
+const todayD = X.todayET();
+function conf(){ const c = [...new Set(TEAMS.map(t=>t.conf))]; return c.sort((a,b)=>X.CONF[a]<X.CONF[b]?-1:1); }
+$('p-conf').innerHTML += conf().map(c=>`<option value="${esc(c)}">${esc(X.CONF[c]||c)}</option>`).join('');
+$('tlist').innerHTML = TEAMS.map(t=>`<option value="${esc(t.name)}">`).join('');
+function dateRange(){
+  const m = $('dmode').value;
+  if (m==='week') return [todayD, X.addDays(todayD,6)];
+  if (m==='two') return [todayD, X.addDays(todayD,13)];
+  if (m==='custom') return [$('d1').value||null, $('d2').value||null];
+  return [null,null];
+}
+const inScope = (g, teams, a, b)=> (!teams.length || teams.includes(g.h.name) || teams.includes(g.a.name)) && (!a || g.date>=a) && (!b || g.date<=b);
+function renderBuild(){
+  $('tchips').innerHTML = [...sel].sort().map(n=>`<span class="tchip">${esc(n)}<button type="button" data-rm="${esc(n)}" aria-label="Remove ${esc(n)}">×</button></span>`).join('');
+  $('dcustom').hidden = $('dmode').value!=='custom';
+  const [a,b] = dateRange(), n = UPCOMING.filter(g=>inScope(g,[...sel],a,b)).length;
+  $('scope').textContent = `${n} game${n===1?'':'s'} left that fit${sel.size?` ${sel.size} team${sel.size===1?'':'s'}`:''}${a||b?` between ${a?fmtDay(a):'now'} and ${b?fmtDay(b):'the end of the season'}`:''}.`;
+}
+$('tchips').addEventListener('click', e=>{ const b = e.target.closest('[data-rm]'); if (b){ sel.delete(b.dataset.rm); renderBuild(); } });
+$('p-ap').onclick = ()=>{ Object.keys(X.AP).forEach(n=>sel.add(n)); renderBuild(); };
+$('p-bub').onclick = ()=>{ const b = X.project({}); b.rows.forEach(r=>{ if (!r.auto && r.alRank>=b.cut-8 && r.alRank<=b.cut+8) sel.add(r.t.name); }); renderBuild(); };
+$('p-conf').onchange = ()=>{ const c = $('p-conf').value; if (c) TEAMS.filter(t=>t.conf===c).forEach(t=>sel.add(t.name)); $('p-conf').value=''; renderBuild(); };
+$('p-clear').onclick = ()=>{ sel.clear(); renderBuild(); };
+const addTeam = ()=>{ const v = $('tq').value.trim(); const t = BY[v] || TEAMS.find(t=>t.name.toLowerCase()===v.toLowerCase()); if (t){ sel.add(t.name); $('tq').value=''; renderBuild(); } else if (v) $('cmsg').textContent = 'No team by that name.'; };
+$('tadd').onclick = addTeam; $('tq').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); addTeam(); } });
+['dmode','d1','d2'].forEach(id=>$(id).addEventListener('change', renderBuild));
+
+/* push the picks you already have to the server so a group can see them (they lock at tip-off like any pick) */
+function pushLocal(){
+  const picks = X.loadPicks(), by = {}; UPCOMING.forEach(g=>by[g.id]=g);
+  const items = Object.keys(picks).filter(id=>by[id]).map(id=>{ const g=by[id]; return {g:id, s:picks[id], start:g.start||'', d:g.date, h:g.h.name, a:g.a.name}; });
+  if (!items.length) return Promise.resolve();
+  return rpc('submit_picks_batch', {p_vid:vid(), p_items:items, p_bulk:true});
+}
+$('create').onclick = async ()=>{
+  const name = $('gname').value.trim(), dn = myName(), msg = $('cmsg');
+  msg.className = 'msg';
+  if (!name) { msg.textContent = 'Give the group a name.'; msg.className='msg err'; return; }
+  if (!dn) { msg.textContent = 'Add your name so others know who you are.'; msg.className='msg err'; return; }
+  const [a,b] = dateRange();
+  if (a && b && a>b) { msg.textContent = 'The end date is before the start date.'; msg.className='msg err'; return; }
+  $('create').disabled = true; msg.textContent = 'Creating…';
+  const r = await rpc('create_group', {p_vid:vid(), p_display:dn, p_name:name, p_teams:[...sel], p_start:a, p_end:b});
+  $('create').disabled = false;
+  if (!r.ok || typeof r.json!=='string') { msg.textContent = 'Could not create the group right now. Try again in a minute.'; msg.className='msg err'; return; }
+  await pushLocal();
+  addGroup(r.json, name); msg.textContent = ''; $('gname').value=''; open(r.json);
+};
+function addGroup(code, name){ groups = groups.filter(g=>g.code!==code); groups.unshift({code, name}); saveGroups(); renderList(); }
+
+/* ---------- your groups and a group's board */
+let openCode = null;
+function renderList(){
+  $('glist').innerHTML = groups.length ? groups.map(g=>`<button type="button" class="gcard" data-c="${esc(g.code)}" aria-pressed="${g.code===openCode}"><span><b>${esc(g.name)}</b><small>Code ${esc(g.code)}</small></span><span aria-hidden="true">›</span></button>`).join('') : '<p class="note">You are not in any groups yet. Start one below, or join with a code from a friend.</p>';
+}
+$('glist').addEventListener('click', e=>{ const b = e.target.closest('[data-c]'); if (b) open(b.dataset.c); });
+$('join').onclick = ()=>{ const c = $('jcode').value.trim().toUpperCase(); if (c.length!==6) { $('jmsg').textContent='Codes are 6 characters.'; $('jmsg').className='msg err'; return; } $('jmsg').textContent=''; open(c); };
+function scopeText(g){
+  const t = g.teams||[], tt = !t.length ? 'Every game' : t.length<=3 ? t.join(', ') : `${t.length} teams`;
+  const dt = g.start||g.end ? `${g.start?fmtDay(g.start):'Any'} to ${g.end?fmtDay(g.end):'season end'}` : 'any date';
+  return `${tt} · ${dt}`;
+}
+async function open(code){
+  openCode = code; renderList();
+  const box = $('detail'); box.hidden = false; box.innerHTML = '<p class="note">Loading…</p>';
+  const r = await rpc('group_board', {p_code:code, p_vid:vid()});
+  if (!r.ok || !r.json) { box.innerHTML = `<h2>Group not found</h2><p class="note">Check the code and try again.</p>`; return; }
+  show(r.json);
+  history.replaceState(null,'','#g='+code);
+}
+function show(d){
+  const g = d.group, box = $('detail'), me = d.members.find(m=>m.me);
+  if (me) { if (!groups.some(x=>x.code===g.code)) addGroup(g.code, g.name); }
+  const rows = d.members.map(m=>({m, W:0, L:0, wait:0})), by = {}; rows.forEach(r=>by[r.m.i]=r);
+  let graded = 0; const seen = new Set();
+  d.picks.forEach(p=>{ const r = by[p.m]; if (!r) return; const res = X.RESULT_BY_ID[p.g];
+    if (!res) { if (p.lk) r.wait++; return; }
+    const picked = p.s==='h' ? p.ht : p.at; if (!picked) return;
+    if (res.w===picked) r.W++; else r.L++; seen.add(p.g); });
+  graded = seen.size;
+  rows.forEach(r=>{ r.n = r.W+r.L; r.pct = r.n ? r.W/r.n : -1; });
+  rows.sort((a,b)=>b.W-a.W || b.pct-a.pct || a.L-b.L || a.m.i-b.m.i);
+  let rank = 0, prev = null;
+  rows.forEach((r,i)=>{ const k = r.W+'|'+r.L; if (k!==prev) { rank = i+1; prev = k; } r.rank = rank; });
+  const link = location.origin+location.pathname+'#g='+g.code;
+  box.innerHTML = `<h2>${esc(g.name)}</h2>
+    <p class="note">${esc(scopeText(g))}</p>
+    <div class="row2"><span class="code" aria-label="Group code">${esc(g.code)}</span><button class="btn ghost" id="copy" type="button">Copy invite link</button><button class="btn ghost" id="refresh" type="button">Refresh</button></div>
+    ${d.joined ? '' : `<div class="row2"><input class="in" id="jn" placeholder="Your name" maxlength="24" value="${esc(ls.get(NKEY)||'')}" style="flex:1 1 160px"><button class="btn" id="dojoin" type="button">Join this group</button></div><div class="msg" id="jm" role="status"></div>`}
+    <table class="t"><thead><tr><th>#</th><th>Player</th><th class="n">W–L</th><th class="n">Pct</th><th class="n">Locked, not final</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="${r.m.me?'me':''}"><td>${r.rank}</td><td>${esc(r.m.name)}${r.m.me?' (you)':''}</td><td class="n">${r.W}–${r.L}</td><td class="n">${r.n?Math.round(r.pct*100)+'%':'–'}</td><td class="n">${r.wait}</td></tr>`).join('')}</tbody></table>
+    <p class="note">${graded} game${graded===1?'':'s'} graded so far. ${d.members.length} player${d.members.length===1?'':'s'}. ${d.joined?'':'Join to start making picks count here. '}<a href="projections.html">Make picks on Projections</a>.</p>
+    ${d.joined?'<div><button class="btn ghost" id="leave" type="button">Leave group</button></div>':''}`;
+  $('copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(link); $('copy').textContent='Copied'; }catch(e){ $('copy').textContent = link; } };
+  $('refresh').onclick = ()=>open(g.code);
+  if ($('dojoin')) $('dojoin').onclick = async ()=>{ const n = $('jn').value.trim(); if (!n){ $('jm').textContent='Add your name.'; $('jm').className='msg err'; return; }
+    $('dname').value = n; myName(); const r = await rpc('join_group', {p_code:g.code, p_vid:vid(), p_display:n});
+    if (!r.ok || !r.json) { $('jm').textContent = (r.json&&r.json.message)||'Could not join.'; $('jm').className='msg err'; return; }
+    await pushLocal(); addGroup(g.code, g.name); open(g.code); };
+  if ($('leave')) $('leave').onclick = async ()=>{ if (!confirm('Leave this group? Your picks stay on Full Court but stop counting here.')) return;
+    await rpc('leave_group', {p_code:g.code, p_vid:vid()}); groups = groups.filter(x=>x.code!==g.code); saveGroups(); openCode = null; box.hidden = true; history.replaceState(null,'',location.pathname); renderList(); };
+}
+
+renderRecord(); renderBuild(); renderList();
+const m = /g=([A-Za-z0-9]{6})/.exec(location.hash); if (m) open(m[1].toUpperCase());
+})();
+</script>
+</body>
+</html>

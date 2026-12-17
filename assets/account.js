@@ -6,7 +6,7 @@
   /* public "anon" key: it is meant to sit in web pages; row-level rules in the database decide what it can touch */
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNya2VyYnlqY3ZqZ2toZ2N1amd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODg5MjAsImV4cCI6MjExMjg2NDkyMH0.d2bf4GRv4yN9RbY4xZ94CwB2A4gcdqDRi8RdSygpg20';
   /* the picks and lists that follow a person from device to device */
-  var KEYS = ['cbb-blind-resume-torvik-v3', 'cbb-blind-resume-t25-v1', 'fullcourt-blind-top40-v1',
+  var KEYS = ['fullcourt-pickhist-v1', 'cbb-blind-resume-torvik-v3', 'cbb-blind-resume-t25-v1', 'fullcourt-blind-top40-v1',
     'cbb-blind-resume-games-v1', 'cbb-blind-resume-extra-v1', 'fullcourt-picks-v1', 'fullcourt-myteam-v1'];
   var SES = 'fc-acct-session', META = 'fc-acct-meta', DIRTY = 'fc-acct-dirty', VID = 'fc-vid';
 
