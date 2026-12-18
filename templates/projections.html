@@ -175,7 +175,7 @@
 <main class="wrap">
   <section class="top">
     <div>
-      <h1 class="disp">Pick the season</h1>
+      <h1 class="disp">Pick 'Em</h1>
       <p>Pick as many games as you like. Real results lock in as games are played, and any game you skip counts by its odds. Your picks are saved in this browser, and every game shows what other fans picked (counted anonymously).</p>
     </div>
     <div class="count">
@@ -191,7 +191,7 @@
 
   <div class="cols" id="gamesview">
     <section class="pick" aria-labelledby="games-h">
-      <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Games left</h2>
+      <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Upcoming games</h2>
       <div class="psearch">
         <label for="pq">Search teams or conferences</label>
         <div class="row"><input id="pq" type="search" list="pq-list" placeholder="Try “Kentucky” or “SEC”" autocomplete="off"><button type="button" class="clr" id="pq-clear" hidden>Clear</button></div>
@@ -211,7 +211,7 @@
       </div>
       <div class="panel rec" id="rec"></div>
       <div class="panel">
-        <div class="sechead"><h2 id="field-h">Your projected field</h2><span class="note" id="fieldnote"></span></div>
+        <div class="sechead"><h2 id="field-h">Bracketology: your field</h2><span class="note" id="fieldnote"></span></div>
         <div id="lines" style="display:flex;flex-direction:column;gap:8px"></div>
         <p class="legend">▲ ▼ seed lines moved by your picks. Dashed chips are Opening Round pairs: the winner takes that seed.</p>
       </div>
@@ -348,7 +348,7 @@ function gameHtml(g){
   return `<article class="g${g.id===focusId?' flash':''}" id="g-${g.id}">
     <div class="meta"><span class="t">${esc(time)}</span><span class="tag">${esc(tags.join(' · '))}</span></div>
     <div class="sides">${side(g.a,'a',1-pH)}<span class="at">${g.neutral?'vs':'at'}</span>${side(g.h,'h',pH)}</div>
-    <span class="nt${pk?' on':''}">${pk?'Your pick':'Counts by odds'}</span>${crowdHtml(g,pk)}</article>`;
+    <span class="nt${pk?' on':''}">${pk?'Your pick':'Auto-pick: favorite'}</span>${crowdHtml(g,pk)}</article>`;
 }
 /* what everyone else picked: shown once you've picked the game */
 const CROWD = {};

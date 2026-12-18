@@ -109,7 +109,7 @@ a.gc:hover{border-color:var(--ink);color:var(--ink)}
     <div class="l">
       <span class="badge" id="feat-badge">Game of the Night</span>
       <h1 id="feat-h" class="disp">Your hoops, every game, one page.</h1>
-      <p id="feat-copy">Today's games, the Top 25, and a projected tournament field you can change with your own picks.</p>
+      <p id="feat-copy">Scoreboard, the Top 25, and a projected tournament field you can change with your own picks.</p>
       <div class="acts">
         <a class="btn btn-light" id="feat-pick" href="projections.html">Pick this game</a>
         <a class="btn btn-outline" id="feat-sched" href="projections.html">Full schedule</a>
@@ -121,7 +121,7 @@ a.gc:hover{border-color:var(--ink);color:var(--ink)}
   <div class="split">
     <section class="today" aria-labelledby="today-h">
       <div class="sechead">
-        <h2 id="today-h">Today's games</h2>
+        <h2 id="today-h">Scoreboard</h2>
         <span class="note" id="today-note"></span>
       </div>
       <div class="grid" id="games"></div>
@@ -130,7 +130,7 @@ a.gc:hover{border-color:var(--ink);color:var(--ink)}
 
     <aside class="top25" aria-labelledby="t25-h">
       <div class="sechead">
-        <h2 id="t25-h">Top 25</h2>
+        <h2 id="t25-h">AP Top 25</h2>
         <span class="note" id="t25-note"></span>
       </div>
       <p class="hint" id="t25-mine" hidden>(#) is your rank from <a href="resume.html" style="color:var(--accent-text);font-weight:600">Blind Resume</a>.</p>
@@ -264,7 +264,7 @@ function card(g){
   return g.state==='pre' && !begun(g) ? `<a class="gc" href="projections.html#d=${g.date}&g=${g.id}" aria-label="${esc(g.away)} at ${esc(g.home)}, ${esc(s.txt)}. Open in Projections to pick it.">${inner}</a>` : `<div class="gc">${inner}</div>`;
 }
 function renderGames(){
-  document.getElementById('today-h').textContent = isToday ? "Today's games" : "Tomorrow's games";
+  document.getElementById('today-h').textContent = isToday ? "Scoreboard" : "Tomorrow's games";
   const el = document.getElementById('games'), more = document.getElementById('games-more');
   if (!list.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1">No Division I games today or tomorrow. <a href="projections.html" style="color:var(--accent-text);font-weight:600">See the schedule ahead →</a></div>'; more.hidden = true; return; }
   sortGames();

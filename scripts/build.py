@@ -154,9 +154,10 @@ for _f in os.listdir(OUT):
     if _f.endswith(".html"):
         _p = os.path.join(OUT, _f)
         _h = open(_p).read()
+        if 'espn.css' not in _h:
+            _h = _h.replace('</head>', '<link rel="stylesheet" href="assets/espn.css"></head>', 1)
         _h2 = _re.sub(r'(src|href)="(assets/[A-Za-z0-9_.-]+|data\.js)"', _bust, _h)
-        if _h2 != _h:
-            open(_p, "w").write(_h2)
+        open(_p, "w").write(_h2)
 
 print("Rank source:", src, len(net), "| teams:", len(teams), "| played:", len(game_rows),
       "| today:", len(sched.get("games", [])), "| future:", len(future.get("games", [])), "| poll:", bool(poll), "| rosters:", len(rosters))

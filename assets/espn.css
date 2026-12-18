@@ -1,0 +1,30 @@
+/* ESPN-style typography and look */
+@font-face{font-family:"Roboto";src:url("roboto-var.woff2") format("woff2");font-weight:100 900;font-stretch:75% 100%;font-display:swap}
+:root{--display:"Roboto","Helvetica Neue",Arial,sans-serif;--body:"Roboto","Helvetica Neue",Arial,sans-serif;--accent:#CC0000}
+html,body{font-family:var(--body)}
+h1,h2,.disp,.sechead h2,.rk,.num,.logo,.brand{font-family:var(--display);font-stretch:75%}
+h1{font-weight:900;text-transform:none;letter-spacing:-.01em}
+.sechead h2,.panel h2,section h2{font-weight:900;text-transform:uppercase;font-size:22px;letter-spacing:.02em;border-left:4px solid #CC0000;padding-left:10px}
+header a,.nav a{font-stretch:75%;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:15px}
+.brand{font-weight:900;text-transform:uppercase}
+.side .who small,.meta .t,.pct,.num{font-stretch:75%}
+.pct{font-weight:700}
+.feat{padding:20px 24px;gap:28px;border-radius:4px}
+.feat .l{flex:0 1 260px}
+.feat .mu{flex:1 1 380px}
+#feat-h,#feat-copy{display:none!important}
+.feat .badge{border-radius:2px;font-stretch:75%;letter-spacing:.08em}
+.btn,.btn-light,.btn-outline{border-radius:3px}
+.wrap :where(div,section,article,aside,button,input,select){border-radius:3px}
+.wrap .logo,.wrap .logo *,.wrap img{border-radius:50%}
+.wrap .pill,.wrap .pill *{border-radius:999px}
+.wrap .bar,.wrap .bar i{border-radius:0}
+.nt.on{color:#CC0000}
+@media (prefers-color-scheme:light){
+:root:not([data-theme="dark"]){--bg:#F2F2F2;--card:#FFFFFF;--line:#DDDDDD;--line2:#EEEEEE;--chip:#F2F2F2;--accent:#CC0000;--accent-text:#CC0000;--blue:#CC0000;--good:#1a7f37;--bad:#CC0000;--ink:#000;--ink2:#333;--muted:#666;}
+:root:not([data-theme="dark"]) .ticker{background:#fff!important;color:#111!important;border-top:0!important;border-bottom:1px solid #ddd}:root:not([data-theme="dark"]) .ticker *{color:#111}:root:not([data-theme="dark"]) .ticker .in>*{border-color:#ddd!important;background:#fff!important}:root:not([data-theme="dark"]) .ticker [class*="live"],.ticker .live{color:#CC0000!important;font-weight:700}:root:not([data-theme="dark"]) .feat{background:#fff!important;color:#111!important;border:1px solid #ddd;border-top:3px solid #CC0000;border-radius:0!important}:root:not([data-theme="dark"]) .feat .mu{background:#fff!important;border:1px solid #ddd!important;color:#111!important}:root:not([data-theme="dark"]) .feat .mu *{color:#111}:root:not([data-theme="dark"]) .feat .badge{background:#CC0000!important;color:#fff!important}:root:not([data-theme="dark"]) .feat .btn-light{background:#CC0000!important;color:#fff!important;border-color:#CC0000!important}:root:not([data-theme="dark"]) .feat .btn-outline{background:#fff!important;color:#111!important;border:1px solid #111!important}:root:not([data-theme="dark"]) .logo{background:#E6E6E6!important;color:#555!important}
+}
+:root[data-theme="light"]{--bg:#F2F2F2;--card:#FFFFFF;--line:#DDDDDD;--line2:#EEEEEE;--chip:#F2F2F2;--accent:#CC0000;--accent-text:#CC0000;--blue:#CC0000;--good:#1a7f37;--bad:#CC0000;--ink:#000;--ink2:#333;--muted:#666;}
+:root[data-theme="light"] .ticker{background:#fff!important;color:#111!important;border-top:0!important;border-bottom:1px solid #ddd}:root[data-theme="light"] .ticker *{color:#111}:root[data-theme="light"] .ticker .in>*{border-color:#ddd!important;background:#fff!important}:root[data-theme="light"] .ticker [class*="live"],.ticker .live{color:#CC0000!important;font-weight:700}:root[data-theme="light"] .feat{background:#fff!important;color:#111!important;border:1px solid #ddd;border-top:3px solid #CC0000;border-radius:0!important}:root[data-theme="light"] .feat .mu{background:#fff!important;border:1px solid #ddd!important;color:#111!important}:root[data-theme="light"] .feat .mu *{color:#111}:root[data-theme="light"] .feat .badge{background:#CC0000!important;color:#fff!important}:root[data-theme="light"] .feat .btn-light{background:#CC0000!important;color:#fff!important;border-color:#CC0000!important}:root[data-theme="light"] .feat .btn-outline{background:#fff!important;color:#111!important;border:1px solid #111!important}:root[data-theme="light"] .logo{background:#E6E6E6!important;color:#555!important}
+.fc-nav a[aria-current=page]{background:#CC0000;color:#fff;border-radius:3px}
+.fc-nav a:focus-visible,.fc-logo:focus-visible{outline-color:#CC0000}
