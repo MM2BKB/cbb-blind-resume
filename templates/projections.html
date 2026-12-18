@@ -166,7 +166,15 @@
 .tabbar button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tabbar button:hover{border-color:var(--ink)}
 #pickem{display:flex;flex-direction:column;gap:20px}
-#pickem[hidden],.cols[hidden],#pickem [hidden]{display:none!important}
+#pickem[hidden],.cols[hidden],.g.past{display:block}.g.past .fin{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.g.past .fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--muted)}
+.g.past .fr.w{background:var(--chip);color:var(--ink);font-weight:700}
+.g.past .fr .who{display:flex;flex-direction:column}.g.past .fr small{font:500 12px var(--body);color:var(--muted)}
+.g.past .fr .who>span{display:flex;align-items:center;font:600 16px var(--body)}
+.g.past .fr b{font:700 26px var(--display);font-variant-numeric:tabular-nums}
+.g.past .pk{display:inline-block;margin-top:8px;font:700 13px var(--body)}.g.past .pk.ok{color:#1a7f37}.g.past .pk.no{color:#CC0000}
+.pastnote{margin:0 0 10px;color:var(--muted);font:500 14px var(--body)}
+#pickem [hidden]{display:none!important}
 #pickem .gh{font:700 16px var(--body);margin:18px 0 4px}#pickem .dh{font:600 13px var(--body);color:var(--mute,#666);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}#pickem .g{margin-bottom:8px;padding:10px 12px}#pickem .g .nt:empty{display:none}#pickem #ggames{max-height:620px;overflow-y:auto;padding-right:4px}#pickem .side:disabled{opacity:.55;cursor:default}
 </style>
 </head>
@@ -191,7 +199,7 @@
 
   <div class="cols" id="gamesview">
     <section class="pick" aria-labelledby="games-h">
-      <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Upcoming games</h2>
+      <h2 id="games-h" class="sechead" style="margin:0;font-family:var(--display);font-size:32px;text-transform:uppercase;font-weight:800">Games</h2>
       <div class="psearch">
         <label for="pq">Search teams or conferences</label>
         <div class="row"><input id="pq" type="search" list="pq-list" placeholder="Try “Kentucky” or “SEC”" autocomplete="off"><button type="button" class="clr" id="pq-clear" hidden>Clear</button></div>
@@ -293,11 +301,21 @@ let my = X.loadMyTeam();
 const base = X.project({});
 let cur = X.project(picks);
 
-const dates = [...new Set(games.map(g=>g.date))];
+const dates0 = [...new Set(games.map(g=>g.date))];
+/* games already played: the last three weeks, so you can go back through the results */
+const PAST = {}; (function(){ const seen = {}, first = dates0[0] || '9999', from = X.addDays(first, -21);
+  ((window.FC&&window.FC.played)||[]).forEach(r=>{ const [date,a,b,as,bs,id] = r; if (!id || seen[id] || date>=first || date<from || as===bs) return; seen[id]=1;
+    (PAST[date]=PAST[date]||[]).push(as>bs ? {id,date,w:a,l:b,ws:as,ls:bs} : {id,date,w:b,l:a,ws:bs,ls:as}); });
+  (((window.FC&&window.FC.today)||{}).games||[]).forEach(g=>{ if (g.state!=='post' || !g.id || seen[g.id] || g.date>=first || g.hs===g.as || !X.BY[g.home] || !X.BY[g.away]) return; seen[g.id]=1;
+    (PAST[g.date]=PAST[g.date]||[]).push(g.hs>g.as ? {id:g.id,date:g.date,w:g.home,l:g.away,ws:g.hs,ls:g.as} : {id:g.id,date:g.date,w:g.away,l:g.home,ws:g.as,ls:g.hs}); }); })();
+const pastDates = Object.keys(PAST).sort();
+const isPast = (d)=>!!PAST[d];
+const dates = pastDates.concat(dates0);
 const perDay = {}; games.forEach(g=>perDay[g.date]=(perDay[g.date]||0)+1);
+pastDates.forEach(d=>perDay[d]=PAST[d].length);
 const FILTERS = ['All games','Top 25','Bubble','My team','Unpicked'];
 let filter = 'All games';
-let day = dates[0] || null, focusId = null, query = '', centerDay = true;
+let day = dates0[0] || null, focusId = null, query = '', centerDay = true;
 const hp = new URLSearchParams(location.hash.slice(1));
 if (hp.get('d') && perDay[hp.get('d')]) day = hp.get('d');
 if (hp.get('g') && byId[hp.get('g')]) { focusId = hp.get('g'); day = byId[focusId].date; }
@@ -309,8 +327,9 @@ const seedTag = (t)=>{ const r = cur.byName[t.name]; if (!r) return ''; if (r.in
 function renderDays(){
   const el = document.getElementById('days');
   const pickedOn = {}; Object.keys(picks).forEach(id=>{ const g=byId[id]; if(g) pickedOn[g.date]=1; });
+  const HH = X.loadHist(); Object.keys(HH).forEach(id=>{ if (HH[id].d) pickedOn[HH[id].d]=1; });
   el.classList.toggle('dim', !!query);
-  el.innerHTML = dates.map(d=>`<button type="button" class="day" aria-pressed="${d===day}" data-day="${d}" aria-label="${fmtDay(d,{weekday:'long',month:'long'})}, ${perDay[d]} games"><span class="dw">${fmtDay(d,{weekday:'short',month:undefined,day:undefined})}</span><span class="dd">${fmtDay(d,{weekday:undefined})}</span><span class="dn">${perDay[d]} games</span>${pickedOn[d]?'<span class="dot" aria-hidden="true"></span>':''}</button>`).join('');
+  el.innerHTML = dates.map(d=>`<button type="button" class="day" aria-pressed="${d===day}" data-day="${d}" aria-label="${fmtDay(d,{weekday:'long',month:'long'})}, ${perDay[d]} ${isPast(d)?'final results':'games'}"><span class="dw">${fmtDay(d,{weekday:'short',month:undefined,day:undefined})}</span><span class="dd">${fmtDay(d,{weekday:undefined})}</span><span class="dn">${perDay[d]} ${isPast(d)?'final':'games'}</span>${pickedOn[d]?'<span class="dot" aria-hidden="true"></span>':''}</button>`).join('');
   // keep the chosen day in view by scrolling the strip sideways only, never the page
   const on = el.querySelector('[aria-pressed=true]');
   if (on && centerDay) { const a = on.getBoundingClientRect(), s = el.getBoundingClientRect(); el.scrollLeft += (a.left - s.left) - (s.width - a.width)/2; }
@@ -393,8 +412,27 @@ const qlow = ()=>query.trim().toLowerCase();
 function matches(t){ const q = qlow(); if (!q) return true;
   return t.name.toLowerCase().includes(q) || t.confName.toLowerCase()===q || t.conf.toLowerCase()===q || (q.length>=3 && t.confName.toLowerCase().includes(q)); }
 function setQuery(v){ query = v; const i = document.getElementById('pq'); if (i.value!==v) i.value = v; document.getElementById('pq-clear').hidden = !v; }
+function pastHtml(d){
+  const H = X.loadHist(), netOf = (n)=>{ const t = X.BY[n]; return t&&t.net ? t.net : 999; };
+  let L = PAST[d].slice();
+  if (filter==='Top 25') L = L.filter(g=>!!X.rankTag(g.w)||!!X.rankTag(g.l));
+  if (filter==='Bubble') L = L.filter(g=>{ const a=X.BY[g.w], b=X.BY[g.l]; return (a&&nearCut(a))||(b&&nearCut(b)); });
+  if (filter==='Unpicked') L = L.filter(g=>!H[g.id]);
+  L.sort((x,y)=>Math.min(netOf(x.w),netOf(x.l))+0.35*Math.max(netOf(x.w),netOf(x.l)) - (Math.min(netOf(y.w),netOf(y.l))+0.35*Math.max(netOf(y.w),netOf(y.l))));
+  if (!L.length) return `<div class="empty">No ${filter==='All games'?'':esc(filter.toLowerCase())+' '}games on ${fmtDay(d,{weekday:'long',month:'long'})}.</div>`;
+  const row = (n, sc, win)=>{ const rk = X.rankTag(n), t = X.BY[n];
+    return `<div class="fr${win?' w':''}"><span class="who"><small>${[rk, t&&t.net?'NET '+t.net:''].filter(Boolean).join(' · ')}</small><span>${X.logoImg(n,20)}${esc(n)}</span></span><b>${sc}</b></div>`; };
+  return L.map(g=>{ const h = H[g.id]; let mine = '';
+      if (h) { const picked = h.s==='h' ? h.h : h.a, ok = picked===g.w; mine = `<span class="pk ${ok?'ok':'no'}">${ok?'✓ You picked '+esc(picked):'✗ You picked '+esc(picked)}</span>`; }
+      const tags = []; if (X.rankTag(g.w)||X.rankTag(g.l)) tags.push('Top 25');
+      return `<article class="g past"><div class="meta"><span class="t">Final</span><span class="tag">${esc(tags.join(' · '))}</span></div><div class="fin">${row(g.w,g.ws,true)}${row(g.l,g.ls,false)}</div>${mine}</article>`; }).join('');
+}
 function renderList(){
   tallyPicks();
+  if (isPast(day) && !query && filter!=='My team') {
+    document.getElementById('qnote').hidden = true; shown = [];
+    document.getElementById('list').innerHTML = `<p class="pastnote">Final scores from ${fmtDay(day,{weekday:'long',month:'long'})}. ${PAST[day].length} games.</p>` + pastHtml(day); return;
+  }
   const el = document.getElementById('list');
   if (!games.length) { el.innerHTML = '<div class="empty">The rest of the schedule hasn\'t loaded yet. It updates once a day.</div>'; return; }
   let L;
