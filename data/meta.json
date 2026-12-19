@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-18 23:41 UTC",
- "torvik_ok": true,
- "games": 2427,
+ "updated": "2026-12-19 09:59 UTC",
+ "torvik_ok": false,
+ "games": 2462,
  "espn_errors": 0,
  "fetched": [
   "20261101",
@@ -48,9 +48,10 @@
   "20261212",
   "20261213",
   "20261214",
-  "20261215"
+  "20261215",
+  "20261216"
  ],
  "net_ok": true,
- "future_day": "2026-12-18",
- "rosters_day": "2026-12-18"
+ "future_day": "2026-12-19",
+ "rosters_day": "2026-12-19"
 }
