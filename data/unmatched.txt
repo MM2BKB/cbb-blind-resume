@@ -1,9 +1,12 @@
 Aquinas
+Asbury
 Benedictine Mesa
 Bethel (TN)
 Bowie State
 Brescia
+Brewton Parker
 Bryant & Stratton (OH)
+CSU Pueblo
 Cairn
 College of Biblical Studies
 Columbia (SC)
@@ -11,6 +14,8 @@ Columbia International
 Concordia (NE)
 Covenant
 Culver Stockton
+Dakota Wesleyan
+District of Columbia
 Dominican (CA)
 East West
 Elms
@@ -28,14 +33,19 @@ Lynchburg
 Manhattanville
 Marywood
 Michigan Dearborn
+Mid Atlantic Christian
 Minnesota Morris
 Mobile
 Molloy
+Morehouse
 Morris
 New Mexico Highlands
 Northern New Mexico
 Northwest Indian
 Notre Dame (MD)
+Ohio Christian
+Oklahoma Panhandle
+Ozark Christian
 Pacific Union
 Park University Gilbert
 Pfeiffer
@@ -46,6 +56,8 @@ Saint Elizabeth
 Sarah Lawrence
 Southern New Orleans
 Spartanburg Methodist
+Spurgeon
+St. Olaf
 St. Thomas (FL)
 Talladega
 Texas A&M-San Antonio
@@ -53,6 +65,7 @@ Thomas
 Truett McConnell
 UT Southern
 Union Commonwealth (KY)
+Virginia Lynchburg
 Western New England
 Western Oregon
 Westminster (UT)
