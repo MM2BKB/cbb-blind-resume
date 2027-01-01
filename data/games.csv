@@ -2925,6 +2925,7 @@ date,team,opp,ts,os,id
 2026-12-31,Kennesaw St.,Western Kentucky,61,65,401905605
 2026-12-31,Sam Houston St.,Missouri St.,70,76,401905606
 2026-12-31,Eastern Illinois,Southeast Missouri St.,64,88,401911547
+2026-12-31,Southern Indiana,Tennessee St.,67,80,401911711
 2026-12-31,Appalachian St.,Troy,75,85,401911957
 2026-12-31,Coastal Carolina,Louisiana Tech,68,86,401911958
 2026-12-31,Georgia Southern,Louisiana,77,74,401911959
@@ -2933,12 +2934,14 @@ date,team,opp,ts,os,id
 2026-12-31,Marshall,South Alabama,70,73,401911962
 2026-12-31,Old Dominion,Louisiana Monroe,68,61,401911963
 2026-12-31,Eastern Washington,Southern Utah,93,84,401913426
+2026-12-31,Idaho,Utah Tech,94,76,401913427
 2026-12-31,Montana,Northern Colorado,80,71,401913428
 2026-12-31,Montana St.,Portland St.,79,74,401913429
 2026-12-31,Weber St.,Northern Arizona,67,81,401913430
 2026-12-31,UC Riverside,Cal Poly,70,73,401917386
 2026-12-31,Cal St. Fullerton,UC San Diego,92,101,401917387
 2026-12-31,Long Beach St.,UC Irvine,51,59,401917388
+2026-12-31,Cal Baptist,UC Santa Barbara,57,64,401917389
 2026-12-31,Utah Valley,Cal St. Bakersfield,77,64,401917390
 2026-12-31,Sacramento St.,Cal St. Northridge,66,81,401917391
 2026-12-31,Lipscomb,West Georgia,83,74,401917911
@@ -2946,12 +2949,15 @@ date,team,opp,ts,os,id
 2026-12-31,Queens,Austin Peay,86,70,401917960
 2026-12-31,Abilene Christian,North Florida,69,76,401917975
 2026-12-31,Creighton,Marquette,91,81,401920582
+2026-12-31,Butler,Connecticut,60,72,401920583
 2026-12-31,UT Arlington,Jacksonville,65,76,401920885
 2026-12-31,Bellarmine,North Alabama,63,73,401921113
 2026-12-31,West Florida,Eastern Kentucky,69,70,401922259
 2026-12-31,Columbia,Sarah Lawrence,112,52,401924709
+2026-12-31,Gonzaga,Cornell,112,66,401924727
 2026-12-31,Hampton,Regent,88,73,401926829
 2026-12-31,Florida Atlantic,Charlotte,82,77,401927752
+2026-12-31,Wichita St.,North Texas,80,78,401927753
 2026-12-31,San Diego St.,Life Pacific,99,67,401929147
 2026-12-31,North Dakota St.,Concordia (NE),83,65,401929393
 2026-12-31,Nebraska Omaha,Park University Gilbert,93,73,401929398
